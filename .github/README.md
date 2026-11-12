@@ -74,6 +74,22 @@ A pooled finite state machine implemented as a `Node`. It:
 - `State` — abstract base `Node` for FSM states. Override `_ReadyToTransition(State nextState)` to block transitions; receives the incoming state as an argument. Sets `Owner` on enter and clears it on exit.
 - `State<TStateParams>` — generic subclass that stores a typed `StateParams` struct, automatically copied on each transition.
 
+## Dialogue Components
+
+### Dialogue
+
+Abstract base `Node` component that manages an active dialogue session between an initiator and a set of targets. Subclass this to handle different dialogue flows. Key members:
+
+- `Id` — unique string identifier for this dialogue session, used for completion tracking.
+- `Resource` — the `.dialogue` resource file driving the conversation.
+- `Initiator` — the `IDialogable` node that started the conversation.
+- `Targets` — the collection of `IDialogable` nodes being spoken to.
+- `CurrentLine` — the most recently emitted `Dialogue.Line?`; `null` signals the conversation has ended.
+- `PassedTags` — read-only collection of all cue tags encountered so far.
+- `LineChanged` event — raised every time `CurrentLine` changes (including start and end).
+- `TagPassed` event — raised whenever a cue tag is encountered during playback.
+- `Dialogue.Line` record — holds `Speaker` (`IDialogable`), `Listeners` (`IReadOnlyCollection<IDialogable>`), and `Text` (`string`) for the current line.
+
 ## Interfaces
 
 ### IDialogable
