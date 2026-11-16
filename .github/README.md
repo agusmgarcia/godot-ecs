@@ -74,6 +74,20 @@ A pooled finite state machine implemented as a `Node`. It:
 - `State` — abstract base `Node` for FSM states. Override `_ReadyToTransition(State nextState)` to block transitions; receives the incoming state as an argument. Sets `Owner` on enter and clears it on exit.
 - `State<TStateParams>` — generic subclass that stores a typed `StateParams` struct, automatically copied on each transition.
 
+## Interfaces
+
+### IDialogable
+
+A contract for nodes that can participate in a dialogue session. Implement this on any entity that can speak, listen, or idle during a conversation. Required members:
+
+- `Name` — the node's `StringName`, used to match dialogue lines to speakers.
+- `SceneFilePath` — the path to the node's scene file, used to resolve `.dialogue` resource paths.
+- `Main` — `true` if this node is the player-controlled entity; drives whether an `InteractiveDialogue` or `NonInteractiveDialogue` is started.
+- `Portrait` — optional `Texture2D` shown in the dialogue balloon UI.
+- `Idle()` — called when the dialogue ends; transition back to the default animation.
+- `Talk(dialogue)` — called when this node is the current speaker; play a talking animation.
+- `Listen(dialogue)` — called when this node is listening; play a listening animation.
+
 ## Systems
 
 ### TimeSystem
