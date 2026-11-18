@@ -118,6 +118,19 @@ A contract for nodes that can participate in a dialogue session. Implement this 
 
 ## Systems
 
+### DialogueSystem
+
+An abstract scene-level `Node` that creates and routes conversations between `IDialogable` nodes. Subclass it and implement `ResolveDialogueId` to control which dialogue resource to load. Key members:
+
+- `Dialogues` — read-only collection of all currently active `Dialogue` nodes.
+- `CompletedDialogues` — identifiers of dialogues that ended naturally (not interrupted).
+- `PassedTags` — tags passed per dialogue ID across all completed or active sessions.
+- `DialogueStarted` / `DialogueEnded` events — fired when a `Dialogue` node is added or removed.
+- `StartDialogue(initiator, targets)` — resolves the dialogue ID, path, resource, and dialogue type, then adds the resulting `Dialogue` node as a child.
+- `ResolveDialogueId(initiator, targets, selected)` *(abstract)* — return the dialogue ID string or `null` to abort.
+- `ResolvePath(...)` *(virtual)* — returns the `.dialogue` file path; defaults to `<selected.SceneFilePath dir>/dialogues/<id>.dialogue`.
+- `ResolveDialogue(...)` *(virtual)* — creates an `InteractiveDialogue` when a main entity is involved, otherwise a `NonInteractiveDialogue`.
+
 ### TimeSystem
 
 A `[Tool]` `Node` that maintains an in-game clock and advances it every `_Process` frame. It provides:
