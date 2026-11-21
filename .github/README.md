@@ -66,13 +66,13 @@ A pooled finite state machine implemented as a `Node`. It:
 - Manages a single active `State` child.
 - Queues transitions and flushes them each physics frame.
 - Pools removed states via `ElementsPool` to avoid allocations.
-- Supports forced transitions (bypassing `_ReadyToTransition()` guards).
 - When transitioning to the same state type, copies new params without a full remove/add cycle.
+- `SetState<TNewState, TStateParams>(stateParams)` — transitions to a new state; if the current state's `_ReadyToTransition(nextState)` returns `false`, the pending state is discarded.
 
 ### State / State\<TStateParams\>
 
-- `State` — abstract base `Node` for FSM states. Override `_ReadyToTransition()` to block non-forced transitions. Sets `Owner` on enter and clears it on exit.
-- `State<TStateParams>` — generic subclass that stores a typed `StateParams` struct, automatically copied on each transition via `_CopyStateParams`.
+- `State` — abstract base `Node` for FSM states. Override `_ReadyToTransition(State nextState)` to block transitions; receives the incoming state as an argument. Sets `Owner` on enter and clears it on exit.
+- `State<TStateParams>` — generic subclass that stores a typed `StateParams` struct, automatically copied on each transition.
 
 ## Systems
 
