@@ -94,6 +94,10 @@ Abstract base `Node` component that manages an active dialogue session between a
 
 Abstract subclass of `Dialogue` for conversations driven by the **DialogueManager** addon. Automatically registers/unregisters each participant as a state context in the addon and routes cue events from the addon's global signal to the active dialogue resource. Override `OnPassedCue(tag)` to add custom cue handling.
 
+### InteractiveDialogue
+
+Concrete subclass of `DialogueManagerDialogue` that shows the DialogueManager balloon UI and requires player input to advance lines. Use when any participant (`Initiator` or a node in `Targets`) is the main (player-controlled) entity.
+
 ## Interfaces
 
 ### IDialogable
