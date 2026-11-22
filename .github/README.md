@@ -98,6 +98,10 @@ Abstract subclass of `Dialogue` for conversations driven by the **DialogueManage
 
 Concrete subclass of `DialogueManagerDialogue` that shows the DialogueManager balloon UI and requires player input to advance lines. Use when any participant (`Initiator` or a node in `Targets`) is the main (player-controlled) entity.
 
+### NonInteractiveDialogue
+
+Concrete subclass of `DialogueManagerDialogue` that auto-advances dialogue lines on a timed delay (proportional to the line's text length plus a small random offset), requiring no player input. Use for NPC-to-NPC conversations.
+
 ## Interfaces
 
 ### IDialogable
