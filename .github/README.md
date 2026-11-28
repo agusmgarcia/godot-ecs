@@ -90,6 +90,10 @@ Abstract base `Node` component that manages an active dialogue session between a
 - `TagPassed` event — raised whenever a cue tag is encountered during playback.
 - `Dialogue.Line` record — holds `Speaker` (`IDialogable`), `Listeners` (`IReadOnlyCollection<IDialogable>`), and `Text` (`string`) for the current line.
 
+### DialogueManagerDialogue
+
+Abstract subclass of `Dialogue` for conversations driven by the **DialogueManager** addon. Automatically registers/unregisters each participant as a state context in the addon and routes cue events from the addon's global signal to the active dialogue resource. Override `OnPassedCue(tag)` to add custom cue handling.
+
 ## Interfaces
 
 ### IDialogable
