@@ -33,6 +33,7 @@ public partial class Velocity : Node
         in Vector3 direction,
         float acceleration,
         float angularAcceleration,
+        in Vector3? rotationDirection = null,
         float maxSpeed = float.MaxValue,
         float maxAngularSpeed = float.MaxValue)
     {
@@ -40,24 +41,24 @@ public partial class Velocity : Node
         this._maxSpeed = maxSpeed;
         this._acceleration = acceleration;
 
-        this._rotationDirection = this._direction;
+        this._rotationDirection = rotationDirection?.Normalized() ?? this._direction;
         this._maxAngularSpeed = Mathf.DegToRad(maxAngularSpeed);
         this._angularAcceleration = Mathf.DegToRad(angularAcceleration);
     }
 
     /// <summary>
-    /// Applies a deceleration impulse this physics frame, reducing speed toward zero and rotating the owner toward <paramref name="lookAtDirection"/>.
+    /// Applies a deceleration impulse this physics frame, reducing speed toward zero and rotating the owner toward <paramref name="rotationDirection"/>.
     /// </summary>
     public void Decelerate(
         float deceleration,
-        in Vector3 lookAtDirection,
         float angularAcceleration,
+        in Vector3 rotationDirection,
         float maxAngularSpeed = float.MaxValue)
     {
         this._maxSpeed = float.MaxValue;
         this._acceleration = -deceleration;
 
-        this._rotationDirection = lookAtDirection.Normalized();
+        this._rotationDirection = rotationDirection.Normalized();
         this._maxAngularSpeed = Mathf.DegToRad(maxAngularSpeed);
         this._angularAcceleration = Mathf.DegToRad(angularAcceleration);
     }
