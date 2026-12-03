@@ -15,6 +15,7 @@ public partial class Velocity : Node
     public float GravityMaxSpeed { get; private set; }
 
     private CharacterBody3D? _owner;
+    private Vector3 _gravityDirection;
     private float _gravitySpeed;
     private float _gravityAcceleration;
     private Vector3 _direction;
@@ -69,8 +70,9 @@ public partial class Velocity : Node
         base._EnterTree();
 
         this._owner = base.GetOwner<CharacterBody3D>();
+        this._gravityDirection = ProjectSettings.GetSetting("physics/3d/default_gravity_vector", Vector3.Down).AsVector3();
         this._gravitySpeed = 0f;
-        this._gravityAcceleration = (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
+        this._gravityAcceleration = ProjectSettings.GetSetting("physics/3d/default_gravity", 0).AsSingle();
         this._direction = Vector3.Zero;
         this._speed = 0f;
         this._maxSpeed = 0f;
@@ -103,7 +105,7 @@ public partial class Velocity : Node
             ? this._gravitySpeed + this._gravityAcceleration * delta
             : 1f, 0, this.GravityMaxSpeed);
 
-        this._owner.Velocity = this._direction * this._speed + Vector3.Down * this._gravitySpeed;
+        this._owner.Velocity = this._direction * this._speed + this._gravityDirection * this._gravitySpeed;
         this._owner.MoveAndSlide();
     }
 
@@ -187,6 +189,7 @@ public partial class Velocity : Node
         this._angularAcceleration = 0f;
         this._gravitySpeed = 0f;
         this._gravityAcceleration = 0f;
+        this._gravityDirection = Vector3.Zero;
         this._owner = null;
 
         base._ExitTree();
