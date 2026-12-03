@@ -51,6 +51,15 @@ A `Node3D` that manages swappable 3D model children, keeping exactly one visible
 - Auto-adjusts its vertical position and scale using a sibling `Height` component.
 - Derives model type keys from child node names (strips the `"Model"` suffix by default; override `GetModelType` for custom logic).
 
+### CameraLure
+
+A `Node3D` marker that attracts the active camera to its position and rotation for a configurable duration before releasing it back to its origin. It:
+
+- `Duration` — inspector-editable time in seconds for the camera to travel to and from this lure's transform.
+- `DurationChanged` event — raised whenever `Duration` is changed, carrying the new value.
+
+Pair with `CamerasFollowerSystem` to drive cameras automatically.
+
 ### AutoTransformCollisionShape3D
 
 A `CollisionShape3D` that automatically scales its `CapsuleShape3D` or `CylinderShape3D` to match a sibling `Height` component. Height and radius are scaled proportionally from their initial values.
