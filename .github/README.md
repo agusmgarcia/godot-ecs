@@ -127,6 +127,15 @@ A contract for nodes that can participate in a dialogue session. Implement this 
 
 ## Systems
 
+### CamerasFollowerSystem
+
+A `[GlobalClass]` `Node` system that pairs each active `Camera3D` sibling with an available `CameraLure` sibling and smoothly drives the camera to the lure's transform and back. It:
+
+- Tracks sibling `Camera3D` and `CameraLure` nodes reactively.
+- Each physics frame, pairs any unassigned current camera with the first available unassigned `CameraLure`.
+- Drives a smooth lerp/slerp transition to the lure's position and rotation, then returns the camera to its origin when the lure leaves the tree.
+- Internally manages a `CameraFollower` child node per active pair; no external setup required beyond adding a `CameraLure` as a sibling.
+
 ### DialogueSystem
 
 An abstract scene-level `Node` that creates and routes conversations between `IDialogable` nodes. Subclass it and implement `ResolveDialogueId` to control which dialogue resource to load. Key members:
