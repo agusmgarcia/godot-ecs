@@ -40,7 +40,7 @@ Drives `CharacterBody3D` translation and rotation each physics frame. Provides:
 - `MaxSpeed` / `MaxAngularSpeed` / `GravityMaxSpeed` — inspector-editable limits.
 - `Accelerate(direction, acceleration, angularAcceleration, rotationDirection?, maxSpeed, maxAngularSpeed)` — apply an acceleration impulse; the optional `rotationDirection` controls the facing direction independently from movement (defaults to `direction` when omitted).
 - `Decelerate(deceleration, angularAcceleration, rotationDirection, maxAngularSpeed)` — apply a deceleration impulse while rotating the owner toward `rotationDirection`.
-- Built-in gravity that applies downward velocity when the character is not on the floor.
+- Built-in gravity that applies velocity in the direction of `ProjectSettings` `physics/3d/default_gravity_vector` when the character is not on the floor.
 - Respects `CharacterBody3D` axis lock settings for rotation.
 
 ### ModelHandler
