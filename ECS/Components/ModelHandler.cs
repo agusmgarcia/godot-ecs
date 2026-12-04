@@ -27,7 +27,7 @@ public partial class ModelHandler : Node3D
     public string ModelType
     {
         get;
-        private set
+        set
         {
             field = value;
             this.ModelChanged?.Invoke(this.Model);
