@@ -29,6 +29,9 @@ A marker `Node` that identifies the player-controlled entity. Attach it to disti
 
 Stores the entity's height in metres via an inspector-editable `[Export]` property. Other components (`ModelHandler`, `AutoTransformCollisionShape3D`) react to it automatically through sibling tracking.
 
+- `Value` — can be changed at runtime; dependant components update immediately.
+- `ValueChanged` event — raised whenever `Value` is changed, carrying the new height in metres.
+
 ### Weight
 
 Stores the entity's weight in kilograms as an inspector-editable `[Export]` property.
