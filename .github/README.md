@@ -68,6 +68,9 @@ A `CollisionShape3D` that automatically scales its `CapsuleShape3D` or `Cylinder
 
 An `AnimationPlayer` that smoothly blends a sibling `ModelHandler`'s active model position and rotation when animations start/finish. Override `GetTargetPosition` and `GetTargetRotation` to define per-animation offsets.
 
+- `Duration` — time in seconds for the blend; can be changed at runtime.
+- `DurationChanged` event — raised whenever `Duration` is changed, carrying the new value.
+
 ### StateMachine
 
 A pooled finite state machine implemented as a `Node`. It:
