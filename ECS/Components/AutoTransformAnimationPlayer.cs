@@ -10,10 +10,23 @@ namespace ECS.Components;
 public partial class AutoTransformAnimationPlayer : AnimationPlayer
 {
     /// <summary>
+    /// Raised whenever <see cref="Duration"/> is changed, carrying the new blend duration in seconds.
+    /// </summary>
+    public event Action<float>? DurationChanged;
+
+    /// <summary>
     /// Time in seconds for the model to fully blend from its current to the target transform.
     /// </summary>
     [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:s")]
-    public float Duration { get; private set; }
+    public float Duration
+    {
+        get;
+        set
+        {
+            field = value;
+            this.DurationChanged?.Invoke(field);
+        }
+    }
 
     private ModelHandler? _modelHandler;
 
