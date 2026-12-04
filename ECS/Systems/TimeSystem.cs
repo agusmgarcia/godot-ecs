@@ -12,19 +12,19 @@ public partial class TimeSystem : Node
     /// <summary>
     /// Raised every frame with the new time value (seconds from midnight, 0–86399) after it changes.
     /// </summary>
-    public event Action<float>? ValueChanged;
+    public event Action<float>? TimeChanged;
 
     /// <summary>
     /// Gets or sets the current time in seconds from midnight (0 to 86399).
     /// </summary>
     [Export(PropertyHint.Range, "0,86399,1,suffix:s")]
-    public float Value
+    public float Time
     {
         get;
-        private set
+        set
         {
             field = Mathf.Wrap(value, 0.0f, 86399.0f);
-            this.ValueChanged?.Invoke(field);
+            this.TimeChanged?.Invoke(field);
         }
     }
 
@@ -49,29 +49,31 @@ public partial class TimeSystem : Node
     }
 
     /// <inheritdoc/>
-    public override void _Process(double delta)
+    public override void _PhysicsProcess(double delta)
     {
+        base._PhysicsProcess(delta);
+
         if (this._isFastForwarding)
         {
             var step = this._fastForwardSpeed * (float)delta;
-            if (Mathf.Abs(this.Value - this._fastForwardTarget) <= step)
+            if (Mathf.Abs(this.Time - this._fastForwardTarget) <= step)
             {
-                this.Value = _fastForwardTarget;
+                this.Time = _fastForwardTarget;
                 this._isFastForwarding = false;
             }
             else
             {
-                this.Value += step;
-                if (Mathf.Abs(this.Value - this._fastForwardTarget) <= step)
+                this.Time += step;
+                if (Mathf.Abs(this.Time - this._fastForwardTarget) <= step)
                 {
-                    this.Value = this._fastForwardTarget;
+                    this.Time = this._fastForwardTarget;
                     this._isFastForwarding = false;
                 }
             }
         }
         else
         {
-            this.Value += (float)delta * this.Scale;
+            this.Time += (float)delta * this.Scale;
         }
     }
 }

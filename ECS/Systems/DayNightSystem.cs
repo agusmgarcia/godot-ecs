@@ -150,20 +150,20 @@ public partial class DayNightSystem : Node
     private void OnTimeSystemTracked(TimeSystem timeSystem)
     {
         this._timeSystem = timeSystem;
-        this._timeSystem.ValueChanged += this.OnTimeChanged;
-        this.OnTimeChanged(this._timeSystem.Value);
+        this._timeSystem.TimeChanged += this.OnTimeChanged;
+        this.OnTimeChanged(this._timeSystem.Time);
     }
 
     private void OnDirectionalLightTracked(DirectionalLight3D directionalLight)
     {
         this._directionalLight = directionalLight;
-        this.OnTimeChanged(this._timeSystem?.Value ?? 0);
+        this.OnTimeChanged(this._timeSystem?.Time ?? 0);
     }
 
     private void OnWorldEnvironmentTracked(WorldEnvironment worldEnvironment)
     {
         this._worldEnvironment = worldEnvironment;
-        this.OnTimeChanged(this._timeSystem?.Value ?? 0);
+        this.OnTimeChanged(this._timeSystem?.Time ?? 0);
     }
 
     private void OnTimeChanged(float time)
@@ -242,27 +242,25 @@ public partial class DayNightSystem : Node
 
     private void OnWorldEnvironmentUntracked(WorldEnvironment worldEnvironment)
     {
-        this.OnTimeChanged(this._timeSystem?.Value ?? 0);
+        this.OnTimeChanged(this._timeSystem?.Time ?? 0);
         this._worldEnvironment = null;
     }
 
     private void OnDirectionalLightUntracked(DirectionalLight3D directionalLight)
     {
-        this.OnTimeChanged(this._timeSystem?.Value ?? 0);
+        this.OnTimeChanged(this._timeSystem?.Time ?? 0);
         this._directionalLight = null;
     }
 
     private void OnTimeSystemUntracked(TimeSystem timeSystem)
     {
-        this.OnTimeChanged(timeSystem.Value);
-        timeSystem.ValueChanged -= this.OnTimeChanged;
+        this.OnTimeChanged(timeSystem.Time);
+        timeSystem.TimeChanged -= this.OnTimeChanged;
         this._timeSystem = null;
     }
 
-    private static float SkewedLerp(float t, float midpoint)
-    {
-        return (t <= midpoint)
+    private static float SkewedLerp(float t, float midpoint) =>
+        (t <= midpoint)
             ? t * 0.5f / midpoint
             : 0.5f + (t - midpoint) * 0.5f / (1f - midpoint);
-    }
 }

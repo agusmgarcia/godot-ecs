@@ -163,9 +163,9 @@ An abstract scene-level `Node` that creates and routes conversations between `ID
 
 A `[Tool]` `Node` that maintains an in-game clock and advances it every `_Process` frame. It provides:
 
-- `Value` — the current time in seconds from midnight (0–86399), wrapping automatically at the day boundary.
+- `Time` — the current time in seconds from midnight (0–86399), wrapping automatically at the day boundary. Can be set at runtime to jump to any time of day.
 - `Scale` — a multiplier controlling how fast in-game time passes relative to real time (e.g. `3600` = one real second equals one in-game hour).
-- `ValueChanged` — event raised every frame with the new time value after it changes.
+- `TimeChanged` — event raised every physics frame with the new time value after it changes.
 - `ForwardToTime(hours, minutes, speed)` — fast-forwards the clock to a specific time of day at a custom speed, then resumes normal flow.
 
 ### DayNightSystem
