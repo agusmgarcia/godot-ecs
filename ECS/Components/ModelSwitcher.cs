@@ -7,7 +7,7 @@ namespace ECS.Components;
 /// Abstract Node3D that manages swappable 3D model children, keeping exactly one visible; auto-adjusts position and scale via a sibling <see cref="ECS.Components.Height"/> component.
 /// </summary>
 [GlobalClass]
-public partial class ModelHandler : Node3D
+public partial class ModelSwitcher : Node3D
 {
     /// <summary>
     /// Fired whenever the active model changes, passing the newly visible <see cref="Node3D"/> or <c>null</c> when no model is selected.
@@ -65,7 +65,7 @@ public partial class ModelHandler : Node3D
     /// <summary>
     /// Registers trackers for the sibling <see cref="ECS.Components.Height"/> and for direct <see cref="Node3D"/> children that represent swappable models.
     /// </summary>
-    public ModelHandler()
+    public ModelSwitcher()
     {
         this.TrackSiblings<Height>(
             this.OnHeightTracked,

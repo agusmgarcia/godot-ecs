@@ -27,7 +27,7 @@ A marker `Node` that identifies the player-controlled entity. Attach it to disti
 
 ### Height
 
-Stores the entity's height in metres via an inspector-editable `[Export]` property. Other components (`ModelHandler`, `AutoTransformCollisionShape3D`) react to it automatically through sibling tracking.
+Stores the entity's height in metres via an inspector-editable `[Export]` property. Other components (`ModelSwitcher`, `AutoTransformCollisionShape3D`) react to it automatically through sibling tracking.
 
 - `Value` — can be changed at runtime; dependant components update immediately.
 - `ValueChanged` event — raised whenever `Value` is changed, carrying the new height in metres.
@@ -49,7 +49,7 @@ Drives `CharacterBody3D` translation and rotation each physics frame. Provides:
 - Built-in gravity that applies velocity in the direction of `ProjectSettings` `physics/3d/default_gravity_vector` when the character is not on the floor.
 - Respects `CharacterBody3D` axis lock settings for rotation.
 
-### ModelHandler
+### ModelSwitcher
 
 A `Node3D` that manages swappable 3D model children, keeping exactly one visible at a time. It:
 
@@ -73,7 +73,7 @@ A `CollisionShape3D` that automatically scales its `CapsuleShape3D` or `Cylinder
 
 ### AutoTransformAnimationPlayer
 
-An `AnimationPlayer` that smoothly blends a sibling `ModelHandler`'s active model position and rotation when animations start/finish. Override `GetTargetPosition` and `GetTargetRotation` to define per-animation offsets.
+An `AnimationPlayer` that smoothly blends a sibling `ModelSwitcher`'s active model position and rotation when animations start/finish. Override `GetTargetPosition` and `GetTargetRotation` to define per-animation offsets.
 
 - `Duration` — time in seconds for the blend; can be changed at runtime.
 - `DurationChanged` event — raised whenever `Duration` is changed, carrying the new value.
@@ -170,7 +170,7 @@ A `[Tool]` `Node` that maintains an in-game clock and advances it every `_Proces
 
 ### DayNightSystem
 
-A `[Tool]` `Node` that drives a sibling `DirectionalLight3D` and `WorldEnvironment`'s `ProceduralSkyMaterial` through four configurable time-of-day phases, reacting to a sibling `TimeSystem`'s `ValueChanged` event. Each phase (Sunrise, Day, Sunset, Night) exposes inspector-editable properties for the transition start time, sky horizon colour, sun/moon light colour, and light energy. Transitions between phases use a skewed lerp for a more natural-looking sky progression.
+A `[Tool]` `Node` that drives a sibling `DirectionalLight3D` and `WorldEnvironment`'s `ProceduralSkyMaterial` through four configurable time-of-day phases, reacting to a sibling `TimeSystem`'s `TimeChanged` event. Each phase (Sunrise, Day, Sunset, Night) exposes inspector-editable properties for the transition start time, sky horizon colour, sun/moon light colour, and light energy. Transitions between phases use a skewed lerp for a more natural-looking sky progression.
 
 ## Utilities
 
