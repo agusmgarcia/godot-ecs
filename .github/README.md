@@ -53,6 +53,7 @@ A `Node3D` that manages swappable 3D model children, keeping exactly one visible
 - Fires a `ModelChanged` event whenever the active model switches.
 - Auto-adjusts its vertical position and scale using a sibling `Height` component.
 - Derives model type keys from child node names (strips the `"Model"` suffix by default; override `GetModelType` for custom logic).
+- `ModelType` — can be changed at runtime to switch the active model programmatically.
 
 ### CameraLure
 
