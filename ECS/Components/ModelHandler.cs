@@ -90,12 +90,17 @@ public partial class ModelHandler : Node3D
     private void OnHeightTracked(Height height)
     {
         this._height = height;
+        this._height.ValueChanged += this.OnHeightChanged;
+        this.OnHeightChanged(this._height.Value);
+    }
 
+    private void OnHeightChanged(float height)
+    {
         if (!this.PositionDisabled)
-            base.Position = new Vector3(0f, -this._height.Value / 2f, 0f);
+            base.Position = new Vector3(0f, -height / 2f, 0f);
 
         if (!this.HeightDisabled)
-            base.Scale = Vector3.One * (this._height.Value / this.HeightDefaultValue);
+            base.Scale = Vector3.One * (height / this.HeightDefaultValue);
     }
 
     private void OnModelTracked(Node3D model)
@@ -130,12 +135,8 @@ public partial class ModelHandler : Node3D
 
     private void OnHeightUntracked(Height height)
     {
-        if (!this.HeightDisabled)
-            base.Scale = Vector3.One;
-
-        if (!this.PositionDisabled)
-            base.Position = Vector3.Zero;
-
+        this.OnHeightChanged(height.Value);
+        height.ValueChanged -= this.OnHeightChanged;
         this._height = null;
     }
 

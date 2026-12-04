@@ -9,27 +9,16 @@ namespace ECS.Components;
 [GlobalClass]
 public partial class AutoTransformCollisionShape3D : CollisionShape3D
 {
-    private Height? _height;
+    private readonly float _initialHeight;
+    private readonly float _initialRadius;
 
-    private float _initialHeight;
-    private float _initialRadius;
+    private Height? _height;
 
     /// <summary>
     /// Registers the sibling Height tracker to auto-scale this shape.
     /// </summary>
     public AutoTransformCollisionShape3D()
     {
-        this.TrackSiblings<Height>(
-            this.OnHeightTracked,
-            this.OnHeightUntracked,
-            unique: true);
-    }
-
-    /// <inheritdoc/>
-    public override void _EnterTree()
-    {
-        base._EnterTree();
-
         if (base.Shape is CapsuleShape3D capsule)
         {
             this._initialHeight = capsule.Height;
@@ -44,21 +33,31 @@ public partial class AutoTransformCollisionShape3D : CollisionShape3D
         {
             throw new NotImplementedException($"Shape of type '{base.Shape.GetType().Name}' is not supported");
         }
+
+        this.TrackSiblings<Height>(
+            this.OnHeightTracked,
+            this.OnHeightUntracked,
+            unique: true);
     }
 
     private void OnHeightTracked(Height height)
     {
         this._height = height;
+        this._height.ValueChanged += this.OnHeightChanged;
+        this.OnHeightChanged(this._height.Value);
+    }
 
+    private void OnHeightChanged(float height)
+    {
         if (base.Shape is CapsuleShape3D capsule)
         {
-            capsule.Height = this._height.Value;
-            capsule.Radius = this._initialRadius * (this._height.Value / this._initialHeight);
+            capsule.Height = height;
+            capsule.Radius = this._initialRadius * (height / this._initialHeight);
         }
         else if (base.Shape is CylinderShape3D cylinder)
         {
-            cylinder.Height = this._height.Value;
-            cylinder.Radius = this._initialRadius * (this._height.Value / this._initialHeight);
+            cylinder.Height = height;
+            cylinder.Radius = this._initialRadius * (height / this._initialHeight);
         }
         else
         {
@@ -68,42 +67,8 @@ public partial class AutoTransformCollisionShape3D : CollisionShape3D
 
     private void OnHeightUntracked(Height height)
     {
-        if (base.Shape is CapsuleShape3D capsule)
-        {
-            capsule.Radius = this._initialRadius;
-            capsule.Height = this._initialHeight;
-        }
-        else if (base.Shape is CylinderShape3D cylinder)
-        {
-            cylinder.Radius = this._initialRadius;
-            cylinder.Height = this._initialHeight;
-        }
-        else
-        {
-            throw new NotImplementedException($"Shape of type '{base.Shape.GetType().Name}' is not supported");
-        }
-
+        this.OnHeightChanged(height.Value);
+        height.ValueChanged -= this.OnHeightChanged;
         this._height = null;
-    }
-
-    /// <inheritdoc/>
-    public override void _ExitTree()
-    {
-        if (base.Shape is CapsuleShape3D capsule)
-        {
-            this._initialHeight = capsule.Height;
-            this._initialRadius = capsule.Radius;
-        }
-        else if (base.Shape is CylinderShape3D cylinder)
-        {
-            this._initialHeight = cylinder.Height;
-            this._initialRadius = cylinder.Radius;
-        }
-        else
-        {
-            throw new NotImplementedException($"Shape of type '{base.Shape.GetType().Name}' is not supported");
-        }
-
-        base._ExitTree();
     }
 }
