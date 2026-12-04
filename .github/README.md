@@ -36,6 +36,9 @@ Stores the entity's height in metres via an inspector-editable `[Export]` proper
 
 Stores the entity's weight in kilograms as an inspector-editable `[Export]` property.
 
+- `Value` — can be changed at runtime.
+- `ValueChanged` event — raised whenever `Value` is changed, carrying the new weight in kilograms.
+
 ### Velocity
 
 Drives `CharacterBody3D` translation and rotation each physics frame. Provides:
