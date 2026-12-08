@@ -80,6 +80,10 @@ An editor post-import script that removes the extra `Armature` node Blender's FB
 
 ## Systems
 
+### AutoFocusSpeakerSystem
+
+Places a `CameraLure` on the main character's entity when a dialogue starts, pointing the camera toward the speaker, and removes it when the dialogue ends. Subclasses can override the lure owner, position, rotation, and creation logic.
+
 ### CamerasFollowerSystem
 
 Pairs each active camera with an available `CameraLure` and smoothly drives the camera to the lure's transform and back.
