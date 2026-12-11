@@ -1,5 +1,5 @@
-using System.Reflection;
 using Godot;
+using System.Reflection;
 
 namespace ECS.Utils;
 
@@ -13,16 +13,8 @@ internal static class DialogueManagerWrapper
     /// </summary>
     public static event Action<Resource>? DialogueStarted
     {
-        add => DialogueManagerWrapper.AddEventHandler(
-            DialogueManagerWrapper._dialogueStartedEventInfo,
-            DialogueManagerWrapper._dialogueStartedDelegates,
-            (Resource resource) => value?.Invoke(resource),
-            value);
-
-        remove => DialogueManagerWrapper.RemoveEventHandler(
-            DialogueManagerWrapper._dialogueStartedEventInfo,
-            DialogueManagerWrapper._dialogueStartedDelegates,
-            value);
+        add => DialogueManagerWrapper._dialogueManager.DialogueStarted += value;
+        remove => DialogueManagerWrapper._dialogueManager.DialogueStarted -= value;
     }
 
     /// <summary>
@@ -30,16 +22,8 @@ internal static class DialogueManagerWrapper
     /// </summary>
     public static event Action<string>? PassedCue
     {
-        add => DialogueManagerWrapper.AddEventHandler(
-            DialogueManagerWrapper._passedCueEventInfo,
-            DialogueManagerWrapper._passedCueDelegates,
-            (string cue) => value?.Invoke(cue),
-            value);
-
-        remove => DialogueManagerWrapper.RemoveEventHandler(
-            DialogueManagerWrapper._passedCueEventInfo,
-            DialogueManagerWrapper._passedCueDelegates,
-            value);
+        add => DialogueManagerWrapper._dialogueManager.PassedCue += value;
+        remove => DialogueManagerWrapper._dialogueManager.PassedCue -= value;
     }
 
     /// <summary>
@@ -47,16 +31,8 @@ internal static class DialogueManagerWrapper
     /// </summary>
     public static event Action<DialogueLineWrapper>? GotDialogue
     {
-        add => DialogueManagerWrapper.AddEventHandler(
-            DialogueManagerWrapper._gotDialogueEventInfo,
-            DialogueManagerWrapper._gotDialogueDelegates,
-            (dynamic? dialogueLine) => value?.Invoke(DialogueManagerWrapper.ToDialogueLineWrapper(dialogueLine)),
-            value);
-
-        remove => DialogueManagerWrapper.RemoveEventHandler(
-            DialogueManagerWrapper._gotDialogueEventInfo,
-            DialogueManagerWrapper._gotDialogueDelegates,
-            value);
+        add => DialogueManagerWrapper._dialogueManager.GotDialogue += value;
+        remove => DialogueManagerWrapper._dialogueManager.GotDialogue -= value;
     }
 
     /// <summary>
@@ -64,164 +40,98 @@ internal static class DialogueManagerWrapper
     /// </summary>
     public static event Action<Resource>? DialogueEnded
     {
-        add => DialogueManagerWrapper.AddEventHandler(
-            DialogueManagerWrapper._dialogueEndedEventInfo,
-            DialogueManagerWrapper._dialogueEndedDelegates,
-            (Resource resource) => value?.Invoke(resource),
-            value);
-
-        remove => DialogueManagerWrapper.RemoveEventHandler(
-            DialogueManagerWrapper._dialogueEndedEventInfo,
-            DialogueManagerWrapper._dialogueEndedDelegates,
-            value);
+        add => DialogueManagerWrapper._dialogueManager.DialogueEnded += value;
+        remove => DialogueManagerWrapper._dialogueManager.DialogueEnded -= value;
     }
 
     /// <summary>
     /// Gets the singleton GodotObject instance of DialogueManager.
     /// </summary>
     public static GodotObject Instance =>
-        (GodotObject)(DialogueManagerWrapper._instanceMethodInfo.Invoke(null, DialogueManagerWrapper._instanceParameters)
-            ?? throw new InvalidOperationException("DialogueManager.Instance returned 'null'"));
+        DialogueManagerWrapper._dialogueManager.Instance;
 
-    private static readonly EventInfo _dialogueStartedEventInfo;
-    private static readonly Dictionary<Action<Resource>, Delegate> _dialogueStartedDelegates = [];
-
-    private static readonly EventInfo _passedCueEventInfo;
-    private static readonly Dictionary<Action<string>, Delegate> _passedCueDelegates = [];
-
-    private static readonly EventInfo _gotDialogueEventInfo;
-    private static readonly Dictionary<Action<DialogueLineWrapper>, Delegate> _gotDialogueDelegates = [];
-
-    private static readonly EventInfo _dialogueEndedEventInfo;
-    private static readonly Dictionary<Action<Resource>, Delegate> _dialogueEndedDelegates = [];
-
-    private static readonly MethodInfo _showDialogueBalloonMethodInfo;
-    private static readonly object?[] _showDialogueBalloonParameters = [null, "", null];
-
-    private static readonly MethodInfo _getNextDialogueLineMethodInfo;
-    private static readonly object?[] _getNextDialogueLineParameters = [null, "", null];
-
-    private static readonly MethodInfo _instanceMethodInfo;
-    private static readonly object?[] _instanceParameters = [];
+    private static readonly DialogueResponseClassProxy _dialogueResponse;
+    private static readonly DialogueLineClassProxy _dialogueLine;
+    private static readonly DialogueManagerClassProxy _dialogueManager;
 
     /// <summary>
     /// Resolves all required members of DialogueManager via reflection.
     /// </summary>
     static DialogueManagerWrapper()
     {
-        var dialogueManagerType = Assembly
-            .GetExecutingAssembly()
-            .GetType("DialogueManagerRuntime.DialogueManager")
-                ?? throw new InvalidOperationException("DialogueManager type not found");
-
-        DialogueManagerWrapper._dialogueStartedEventInfo = dialogueManagerType
-            .GetEvent("DialogueStarted", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException("DialogueManager.DialogueStarted event not found");
-
-        DialogueManagerWrapper._passedCueEventInfo = dialogueManagerType
-            .GetEvent("PassedCue", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException("DialogueManager.PassedCue event not found");
-
-        DialogueManagerWrapper._gotDialogueEventInfo = dialogueManagerType
-            .GetEvent("GotDialogue", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException("DialogueManager.GotDialogue event not found");
-
-        DialogueManagerWrapper._dialogueEndedEventInfo = dialogueManagerType
-            .GetEvent("DialogueEnded", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException("DialogueManager.DialogueEnded event not found");
-
-        DialogueManagerWrapper._showDialogueBalloonMethodInfo = dialogueManagerType
-            .GetMethod("ShowDialogueBalloon", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException("DialogueManager.ShowDialogueBalloon method not found");
-
-        DialogueManagerWrapper._getNextDialogueLineMethodInfo = dialogueManagerType
-            .GetMethod("GetNextDialogueLine", BindingFlags.Public | BindingFlags.Static)
-                ?? throw new InvalidOperationException("DialogueManager.GetNextDialogueLine method not found");
-
-        DialogueManagerWrapper._instanceMethodInfo = dialogueManagerType
-            .GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)
-            ?.GetGetMethod()
-                ?? throw new InvalidOperationException("DialogueManager.Instance.get property not found");
+        DialogueManagerWrapper._dialogueResponse = new();
+        DialogueManagerWrapper._dialogueLine = new(DialogueManagerWrapper._dialogueResponse);
+        DialogueManagerWrapper._dialogueManager = new(DialogueManagerWrapper._dialogueLine);
     }
-
-    private static void AddEventHandler<TRawInput, TConvertedInput>(
-        EventInfo eventInfo,
-        Dictionary<Action<TConvertedInput>, Delegate> delegates,
-        Action<TRawInput> rawAction,
-        Action<TConvertedInput>? convertedAction)
-    {
-        if (convertedAction == null)
-            throw new InvalidOperationException($"DialogueManager.{eventInfo.Name} should receive a non-null action");
-
-        if (!delegates.TryGetValue(convertedAction, out var handler))
-        {
-            if (eventInfo.EventHandlerType == null)
-                throw new InvalidOperationException($"DialogueManager.{eventInfo.Name}.{nameof(eventInfo.EventHandlerType)} shouldn't be 'null'");
-
-            handler = Delegate.CreateDelegate(eventInfo.EventHandlerType, rawAction.Target, rawAction.Method);
-        }
-
-        delegates[convertedAction] = handler;
-        eventInfo.AddEventHandler(null, delegates[convertedAction]);
-    }
-
-    private static void RemoveEventHandler<TConvertedInput>(
-        EventInfo eventInfo,
-        Dictionary<Action<TConvertedInput>, Delegate> delegates,
-        Action<TConvertedInput>? convertedAction)
-    {
-        if (convertedAction == null)
-            throw new InvalidOperationException($"DialogueManager.{eventInfo.Name} should receive a non-null action");
-
-        if (!delegates.TryGetValue(convertedAction, out var handler))
-            return;
-
-        eventInfo.RemoveEventHandler(null, handler);
-    }
-
-    private static DialogueLineWrapper? ToDialogueLineWrapper(dynamic? dialogueLine) =>
-        dialogueLine != null ? new()
-        {
-            Character = dialogueLine.Character,
-            Text = dialogueLine.Text,
-            NextId = dialogueLine.NextId,
-            Responses = System.Linq.Enumerable.ToArray(
-                System.Linq.Enumerable.Select(dialogueLine.Responses,
-                    (Func<dynamic, int, DialogueManagerWrapper.DialogueResponseWrapper>)
-                        DialogueManagerWrapper.ToDialogueResponseWrapper)),
-            ExtraGameStates = dialogueLine.ExtraGameStates,
-        } : null;
-
-    private static DialogueResponseWrapper ToDialogueResponseWrapper(dynamic dialogueResponse, int index) =>
-        new()
-        {
-            IsAllowed = dialogueResponse.IsAllowed,
-            NextId = dialogueResponse.NextId,
-        };
 
     /// <summary>
     /// Show the configured dialogue balloon
     /// </summary>
-    public static Node ShowDialogueBalloon(Resource resource, string key = "", IReadOnlyCollection<Variant>? extraGameStates = null)
-    {
-        DialogueManagerWrapper._showDialogueBalloonParameters[0] = resource;
-        DialogueManagerWrapper._showDialogueBalloonParameters[1] = key;
-        DialogueManagerWrapper._showDialogueBalloonParameters[2] = extraGameStates;
-        return (Node)(DialogueManagerWrapper._showDialogueBalloonMethodInfo.Invoke(null, DialogueManagerWrapper._showDialogueBalloonParameters)
-            ?? throw new InvalidOperationException("DialogueManager.ShowDialogueBalloon returned 'null'"));
-    }
+    public static Node ShowDialogueBalloon(Resource resource, string key = "", IReadOnlyCollection<Variant>? extraGameStates = null) =>
+        DialogueManagerWrapper._dialogueManager.ShowDialogueBalloon(resource, key, extraGameStates);
 
     /// <summary>
     /// Step through lines and run any mutations until we either hit some dialogue or the end of the conversation.
     /// </summary>
-    public static Task<DialogueLineWrapper?> GetNextDialogueLine(Resource resource, string key)
+    public static Task<DialogueLineWrapper?> GetNextDialogueLine(Resource resource, string key = "", IReadOnlyCollection<Variant>? extraGameStates = null) =>
+        DialogueManagerWrapper._dialogueManager.GetNextDialogueLine(resource, key, extraGameStates);
+
+    private sealed class DialogueManagerClassProxy : ClassProxy
     {
-        DialogueManagerWrapper._getNextDialogueLineParameters[0] = resource;
-        DialogueManagerWrapper._getNextDialogueLineParameters[1] = key;
-        return ((Task<dynamic?>?)DialogueManagerWrapper._getNextDialogueLineMethodInfo
-            .Invoke(null, DialogueManagerWrapper._getNextDialogueLineParameters))
-            ?.ContinueWith(DialogueManagerWrapper.ToDialogueLineWrapper)
-                ?? Task.FromException<DialogueLineWrapper?>(new InvalidOperationException("DialogueManager.GetNextDialogueLine returned 'null'"));
+        public event Action<Resource>? DialogueStarted
+        {
+            add => this._dialogueStarted.AddEventHandler(null, value);
+            remove => this._dialogueStarted.RemoveEventHandler(null, value);
+        }
+
+        public event Action<string>? PassedCue
+        {
+            add => this._passedCue.AddEventHandler(null, value);
+            remove => this._passedCue.RemoveEventHandler(null, value);
+        }
+
+        public event Action<DialogueLineWrapper>? GotDialogue
+        {
+            add => this._gotDialogue.AddEventHandler(null, value);
+            remove => this._gotDialogue.RemoveEventHandler(null, value);
+        }
+
+        public event Action<Resource>? DialogueEnded
+        {
+            add => this._dialogueEnded.AddEventHandler(null, value);
+            remove => this._dialogueEnded.RemoveEventHandler(null, value);
+        }
+
+        public GodotObject Instance =>
+            this._instance.GetValue(null);
+
+        private readonly DialogueLineClassProxy _dialogueLine;
+        private readonly ClassProxy.EventProxy<Resource> _dialogueStarted;
+        private readonly ClassProxy.EventProxy<string> _passedCue;
+        private readonly ClassProxy.EventProxy<DialogueLineWrapper> _gotDialogue;
+        private readonly ClassProxy.EventProxy<Resource> _dialogueEnded;
+        private readonly ClassProxy.PropertyProxy<GodotObject> _instance;
+        private readonly ClassProxy.MethodProxy<Node> _showDialogueBalloon;
+        private readonly ClassProxy.MethodProxy<object?> _getNextDialogueLine;
+
+        public DialogueManagerClassProxy(DialogueLineClassProxy dialogueLine)
+            : base(Assembly.GetExecutingAssembly(), "DialogueManagerRuntime.DialogueManager")
+        {
+            this._dialogueLine = dialogueLine;
+            this._dialogueStarted = new(base.Type, "DialogueStarted");
+            this._passedCue = new(base.Type, "PassedCue");
+            this._gotDialogue = new(base.Type, "GotDialogue", (args) => this._dialogueLine.Convert(args)!.Value);
+            this._dialogueEnded = new(base.Type, "DialogueEnded");
+            this._instance = new(base.Type, "Instance");
+            this._showDialogueBalloon = new(base.Type, "ShowDialogueBalloon");
+            this._getNextDialogueLine = new(base.Type, "GetNextDialogueLine");
+        }
+
+        public Node ShowDialogueBalloon(Resource resource, string key = "", IReadOnlyCollection<Variant>? extraGameStates = null) =>
+            this._showDialogueBalloon.Execute(null, resource, key, extraGameStates);
+
+        public async Task<DialogueLineWrapper?> GetNextDialogueLine(Resource resource, string key = "", IReadOnlyCollection<Variant>? extraGameStates = null) =>
+            this._dialogueLine.Convert(await this._getNextDialogueLine.ExecuteAsync(null, resource, key, extraGameStates, 0));
     }
 
     /// <summary>
@@ -255,6 +165,41 @@ internal static class DialogueManagerWrapper
         public required IReadOnlyCollection<Variant> ExtraGameStates { get; init; }
     }
 
+    private sealed class DialogueLineClassProxy : ClassProxy
+    {
+        private readonly DialogueResponseClassProxy _dialogueResponse;
+        private readonly ClassProxy.PropertyProxy<string> _character;
+        private readonly ClassProxy.PropertyProxy<IReadOnlyCollection<Variant>> _extraGameStates;
+        private readonly ClassProxy.PropertyProxy<string> _nextId;
+        private readonly ClassProxy.PropertyProxy<IReadOnlyCollection<object>> _responses;
+        private readonly ClassProxy.PropertyProxy<string> _text;
+
+        public DialogueLineClassProxy(DialogueResponseClassProxy dialogueResponse)
+            : base(Assembly.GetExecutingAssembly(), "DialogueManagerRuntime.DialogueLine")
+        {
+            this._dialogueResponse = dialogueResponse;
+            this._character = new(base.Type, "Character");
+            this._extraGameStates = new(base.Type, "ExtraGameStates");
+            this._nextId = new(base.Type, "NextId");
+            this._responses = new(base.Type, "Responses");
+            this._text = new(base.Type, "Text");
+        }
+
+        public DialogueLineWrapper? Convert(object? dialogueLine) =>
+            dialogueLine != null
+                ? new()
+                {
+                    Character = this._character.GetValue(dialogueLine),
+                    ExtraGameStates = this._extraGameStates.GetValue(dialogueLine),
+                    NextId = this._nextId.GetValue(dialogueLine),
+                    Responses = this._responses.GetValue(dialogueLine)
+                        .Select(this._dialogueResponse.Convert)
+                        .ToArray(),
+                    Text = this._text.GetValue(dialogueLine),
+                }
+                : null;
+    }
+
     /// <summary>
     /// Typed snapshot of a DialogueManager response option for use in ECS.
     /// </summary>
@@ -269,5 +214,25 @@ internal static class DialogueManagerWrapper
         /// <c>true</c> if the condition of this line was met.
         /// </summary>
         public required bool IsAllowed { get; init; }
+    }
+
+    private sealed class DialogueResponseClassProxy : ClassProxy
+    {
+        private readonly ClassProxy.PropertyProxy<bool> _isAllowed;
+        private readonly ClassProxy.PropertyProxy<string> _nextId;
+
+        public DialogueResponseClassProxy()
+            : base(Assembly.GetExecutingAssembly(), "DialogueManagerRuntime.DialogueResponse")
+        {
+            this._isAllowed = new(base.Type, "IsAllowed");
+            this._nextId = new(base.Type, "NextId");
+        }
+
+        public DialogueResponseWrapper Convert(object dialogueResponse) =>
+            new()
+            {
+                IsAllowed = this._isAllowed.GetValue(dialogueResponse),
+                NextId = this._nextId.GetValue(dialogueResponse),
+            };
     }
 }
