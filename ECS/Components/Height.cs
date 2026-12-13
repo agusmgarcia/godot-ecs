@@ -14,6 +14,12 @@ public partial class Height : Node
     public event Action<float>? ValueChanged;
 
     /// <summary>
+    /// The entity's default height in metres, set in the inspector.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:m")]
+    public float DefaultValue { get; private set; }
+
+    /// <summary>
     /// The entity's height in metres.
     /// </summary>
     [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:m")]
