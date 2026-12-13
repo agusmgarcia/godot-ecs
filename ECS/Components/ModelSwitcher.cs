@@ -37,23 +37,14 @@ public partial class ModelSwitcher : Node3D
     /// <summary>
     /// When <c>true</c>, the node's vertical position is not adjusted relative to the sibling <see cref="ECS.Components.Height"/>.
     /// </summary>
-    [ExportGroup("Position", "Position")]
     [Export]
     public bool PositionDisabled { get; private set; }
 
     /// <summary>
     /// When <c>true</c>, the node's scale is not adjusted to match the sibling <see cref="ECS.Components.Height"/>.
     /// </summary>
-    [ExportGroup("Height", "Height")]
     [Export]
-    public bool HeightDisabled { get; private set; }
-
-    /// <summary>
-    /// Design-time height (metres) used as the scale denominator against the sibling <see cref="ECS.Components.Height"/>; set it to the height at which the model was authored.
-    /// </summary>
-    [ExportGroup("Height", "Height")]
-    [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:m")]
-    public float HeightDefaultValue { get; private set; }
+    public bool ScaleDisabled { get; private set; }
 
     private readonly Dictionary<string, Node3D?> _models = new()
     {
@@ -99,8 +90,8 @@ public partial class ModelSwitcher : Node3D
         if (!this.PositionDisabled)
             base.Position = new Vector3(0f, -height / 2f, 0f);
 
-        if (!this.HeightDisabled)
-            base.Scale = Vector3.One * (height / this.HeightDefaultValue);
+        if (!this.ScaleDisabled)
+            base.Scale = Vector3.One * (height / this._height?.DefaultValue ?? height);
     }
 
     private void OnModelTracked(Node3D model)
