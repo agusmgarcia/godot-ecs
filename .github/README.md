@@ -72,6 +72,10 @@ Stores the entity's weight in kilograms as an inspector-editable value.
 
 Contract for nodes that can participate in a dialogue session as a speaker, listener, or idle participant.
 
+### IIdleable
+
+Contract for nodes that can be transitioned into an idle state each physics frame.
+
 ## Scripts
 
 ### fix_armature_hierarchy.gd
@@ -95,6 +99,10 @@ Drives a directional light and a procedural sky through four configurable time-o
 ### DialogueSystem
 
 Abstract scene-level system that creates and routes conversations between `IDialogable` nodes.
+
+### IdleSystem
+
+Scene-level system that drives the idle state of all idleable sibling nodes.
 
 ### TimeSystem
 
