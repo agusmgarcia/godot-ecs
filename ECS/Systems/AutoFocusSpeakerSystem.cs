@@ -1,6 +1,7 @@
 using Godot;
-using ECS.Utils;
 using ECS.Components;
+using ECS.Interfaces;
+using ECS.Utils;
 
 namespace ECS.Systems;
 
@@ -18,7 +19,7 @@ public partial class AutoFocusSpeakerSystem : Node
 
     private readonly HashSet<Main> _mains = [];
     private readonly HashSet<Height> _heights = [];
-    private readonly Dictionary<Dialogue, CameraLureWithOwner> _cameraLures = [];
+    private readonly Dictionary<IDialogue, CameraLureWithOwner> _cameraLures = [];
 
     private DialogueSystem? _dialogueSystem;
 
@@ -44,7 +45,7 @@ public partial class AutoFocusSpeakerSystem : Node
     /// <summary>
     /// Returns the entity node that should own the camera lure, or null to skip lure creation.
     /// </summary>
-    protected virtual Node3D? ResolveLureOwner(Dialogue dialogue) =>
+    protected virtual Node3D? ResolveLureOwner(IDialogue dialogue) =>
         this._mains
             .SingleOrDefault(main => dialogue.Initiator == main.Owner
                 || dialogue.Targets.Any(target => target == main.Owner))
@@ -53,7 +54,7 @@ public partial class AutoFocusSpeakerSystem : Node
     /// <summary>
     /// Returns the local-space position the camera lure should be placed at.
     /// </summary>
-    protected virtual Vector3 ResolveLurePosition(Dialogue dialogue, Node3D owner)
+    protected virtual Vector3 ResolveLurePosition(IDialogue dialogue, Node3D owner)
     {
         var height = this._heights.SingleOrDefault(h => h.Owner == owner);
         return new Vector3(-0.5f, (height?.Value ?? 0) * 0.85f / 2f, -0.75f);
@@ -62,7 +63,7 @@ public partial class AutoFocusSpeakerSystem : Node
     /// <summary>
     /// Returns the local-space Euler rotation the camera lure should have.
     /// </summary>
-    protected virtual Vector3 ResolveLureRotation(Dialogue dialogue, Node3D owner)
+    protected virtual Vector3 ResolveLureRotation(IDialogue dialogue, Node3D owner)
     {
         var target = dialogue.Initiator == owner
             ? dialogue.Targets.ElementAt(0) as Node3D
@@ -87,13 +88,13 @@ public partial class AutoFocusSpeakerSystem : Node
     private void OnDialogueSystemTracked(DialogueSystem dialogueSystem)
     {
         this._dialogueSystem = dialogueSystem;
-        this._dialogueSystem.DialogueEnded += this.OnDialogueEnded;
+        this._dialogueSystem.DialogueFinished += this.OnDialogueEnded;
         this._dialogueSystem.DialogueStarted += this.OnDialogueStarted;
         foreach (var dialogue in this._dialogueSystem.Dialogues)
             this.OnDialogueStarted(dialogue);
     }
 
-    private void OnDialogueStarted(Dialogue dialogue)
+    private void OnDialogueStarted(IDialogue dialogue)
     {
         var owner = this.ResolveLureOwner(dialogue);
         if (owner == null)
@@ -108,7 +109,7 @@ public partial class AutoFocusSpeakerSystem : Node
         this._cameraLures[dialogue] = lure;
     }
 
-    private void OnDialogueEnded(Dialogue dialogue)
+    private void OnDialogueEnded(IDialogue dialogue)
     {
         if (!this._cameraLures.TryGetValue(dialogue, out var lure))
             return;
@@ -129,7 +130,7 @@ public partial class AutoFocusSpeakerSystem : Node
     {
         foreach (var dialogue in this._dialogueSystem?.Dialogues ?? [])
             this.OnDialogueEnded(dialogue);
-        this._dialogueSystem?.DialogueEnded -= this.OnDialogueEnded;
+        this._dialogueSystem?.DialogueFinished -= this.OnDialogueEnded;
         this._dialogueSystem?.DialogueStarted -= this.OnDialogueStarted;
         this._dialogueSystem = null;
     }

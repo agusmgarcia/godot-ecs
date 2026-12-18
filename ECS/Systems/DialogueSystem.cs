@@ -8,188 +8,208 @@ namespace ECS.Systems;
 /// <summary>
 /// Scene-level system that creates and routes conversations between nodes.
 /// </summary>
-public abstract partial class DialogueSystem : Node
+[GlobalClass]
+public partial class DialogueSystem : Node
 {
     /// <summary>
-    /// Fired when a new Dialogue node is added and tracking begins.
+    /// Fired when a new Dialogue is added and tracking begins.
     /// </summary>
-    public event Action<Dialogue>? DialogueStarted;
+    public event Action<IDialogue>? DialogueStarted;
 
     /// <summary>
-    /// Fired when a Dialogue node is removed and tracking ends.
+    /// Fired when a Dialogue is removed and tracking ends.
     /// </summary>
-    public event Action<Dialogue>? DialogueEnded;
+    public event Action<IDialogue>? DialogueFinished;
 
     /// <summary>
-    /// All currently active Dialogue nodes managed by this system.
+    /// All currently active Dialogues managed by this system.
     /// </summary>
-    public IReadOnlyCollection<Dialogue> Dialogues =>
+    public IReadOnlyCollection<IDialogue> Dialogues =>
         this._dialogues;
 
-    /// <summary>
-    /// Identifiers of dialogues completed naturally, i.e. not interrupted.
-    /// </summary>
-    protected IReadOnlyCollection<string> CompletedDialogues =>
-        this._completedDialogues;
-
-    /// <summary>
-    /// Tags passed per dialogue ID across all completed or active sessions.
-    /// </summary>
-    protected IReadOnlyDictionary<string, IReadOnlyCollection<string>> PassedTags =>
-        (IReadOnlyDictionary<string, IReadOnlyCollection<string>>)this._passedTags;
-
-    private readonly HashSet<Main> _mains = [];
+    private readonly Queue<Dialogue> _pendingDialogues = [];
     private readonly HashSet<Dialogue> _dialogues = [];
-    private readonly Dictionary<Dialogue, Action<Dialogue.Line?>> _dialogueLineChangedDelegates = [];
-    private readonly List<string> _completedDialogues = [];
-    private readonly Dictionary<string, List<string>> _passedTags = [];
-    private readonly Dictionary<Dialogue, Action<string>> _dialogueTagPassedDelegates = [];
+    private readonly Dictionary<IDialogable, IDialogue> _speakers = [];
+    private readonly Dictionary<IDialogable, IDialogue> _listeners = [];
+
+    private uint _identifier;
 
     /// <summary>
-    /// Creates a system bound to its direct child dialogues and sibling mains.
+    /// Attempts to start a conversation between initiator and targets.
     /// </summary>
-    public DialogueSystem()
+    public void StartDialogue(Resource resource, string dialogueId, IDialogable initiator, params IReadOnlyCollection<IDialogable> targets)
     {
-        this.TrackChildren<Node>(
-            this.OnChildTracked,
-            this.OnChildUntracked,
-            direct: true,
-            unique: true);
+        var dialogueLine = this.ResolveDialogueLine(resource, dialogueId, initiator, targets);
+        if (dialogueLine == null)
+            return;
 
-        this.TrackSiblings<Main>(
-            this.OnMainTracked,
-            this.OnMainUntracked);
+        var dialogue = new Dialogue
+        {
+            Line = dialogueLine,
+            Initiator = initiator,
+            Resource = resource,
+            Targets = targets,
+        };
+
+        this._pendingDialogues.Enqueue(dialogue);
     }
 
     /// <summary>
-    /// Attempts to start a conversation between initiator and targets; returns when either participant is busy or there is nothing to say.
+    /// Resolves a dialogue line from a resource and ID for the given participants.
     /// </summary>
-    public void StartDialogue(IDialogable initiator, params IReadOnlyCollection<IDialogable> targets)
+    protected virtual IDialogueLine? ResolveDialogueLine(Resource resource, string dialogueId, IDialogable initiator, IReadOnlyCollection<IDialogable> targets)
     {
-        var selected = targets.Count == 1 ? targets.ElementAt(0) : initiator;
-        if (selected == null)
-            return;
+        this.InternalResolveDialogue(resource, dialogueId, initiator, targets);
+        return null;
+    }
 
-        var dialogueId = this.ResolveDialogueId(initiator, targets, selected);
-        if (dialogueId == null)
-            return;
+    /// <inheritdoc/>
+    public override void _EnterTree()
+    {
+        base._EnterTree();
+        this._identifier = GD.Randi();
+    }
 
-        var path = this.ResolvePath(initiator, targets, selected, dialogueId);
-        if (path == null)
-            return;
-
-        var resource = ResourceLoader.Exists(path) ? GD.Load<Resource>(path) : null;
-        if (resource == null)
-            return;
-
-        var dialogue = this.ResolveDialogue(initiator, targets, selected, dialogueId, resource);
+    private void OnDialogueLineStarted(IDialogueLine dialogueLine)
+    {
+        var dialogue = this._dialogues.SingleOrDefault(x => x.Line == dialogueLine);
         if (dialogue == null)
             return;
 
-        base.AddChild(dialogue);
+        if (dialogue.Count != 1)
+            return;
+
+        this.DialogueStarted?.Invoke(dialogue);
     }
 
-    /// <summary>
-    /// Returns the dialogue ID to use, or null to abort the conversation.
-    /// </summary>
-    protected abstract string? ResolveDialogueId(IDialogable initiator, IReadOnlyCollection<IDialogable> targets, IDialogable selected);
+    /// <inheritdoc/>
+    public override void _PhysicsProcess(double delta)
+    {
+        base._PhysicsProcess(delta);
 
-    /// <summary>
-    /// Returns the .dialogue file path, or null to abort the conversation.
-    /// </summary>
-    protected virtual string? ResolvePath(IDialogable initiator, IReadOnlyCollection<IDialogable> targets, IDialogable selected, string dialogueId) =>
-        selected.SceneFilePath.GetBaseDir().PathJoin("dialogues").PathJoin($"{dialogueId}.dialogue");
+        while (this._pendingDialogues.TryDequeue(out var dialogue))
+        {
+            this._dialogues.Add(dialogue);
+            this.SyncTalkersAndListeners(null, dialogue.Line);
+        }
 
-    /// <summary>
-    /// Creates the Dialogue node; returns null to abort the conversation.
-    /// </summary>
-    protected virtual Dialogue? ResolveDialogue(IDialogable initiator, IReadOnlyCollection<IDialogable> targets, IDialogable selected, string dialogueId, Resource resource) =>
-        this._mains.SingleOrDefault(main => initiator == main.Owner || targets.Any(target => target == main.Owner)) != null
-            ? new InteractiveDialogue()
+        foreach (var (speaker, dialogue) in this._speakers)
+            speaker.Talk(dialogue.Line);
+
+        foreach (var (listener, dialogue) in this._listeners)
+            listener.Listen(dialogue.Line);
+    }
+
+    private void OnDialogueLineFinished(IDialogueLine dialogueLine, string nextDialogueLine)
+    {
+        if (dialogueLine.Id == nextDialogueLine)
+            return;
+
+        var dialogue = this._dialogues.Single(x => x.Line == dialogueLine);
+
+        if (string.IsNullOrEmpty(nextDialogueLine))
+        {
+            this._dialogues.Remove(dialogue);
+            this.SyncTalkersAndListeners(dialogueLine, null);
+            this.DialogueFinished?.Invoke(dialogue);
+            return;
+        }
+
+        var newDialogueLine = this.ResolveDialogueLine(dialogue.Resource, nextDialogueLine, dialogue.Initiator, dialogue.Targets);
+        if (newDialogueLine == null)
+        {
+            this._dialogues.Remove(dialogue);
+            this.SyncTalkersAndListeners(dialogueLine, null);
+            this.DialogueFinished?.Invoke(dialogue);
+            return;
+        }
+
+        dialogue.Line = newDialogueLine;
+        this.SyncTalkersAndListeners(dialogueLine, newDialogueLine);
+    }
+
+    /// <inheritdoc/>
+    public override void _ExitTree()
+    {
+        this._identifier = 0;
+        base._ExitTree();
+    }
+
+    private async void InternalResolveDialogue(Resource resource, string dialogueId, IDialogable initiator, IReadOnlyCollection<IDialogable> targets)
+    {
+        var identifier = this._identifier;
+
+        var rawDialogueLine = await DialogueManager.GetNextDialogueLine(resource, dialogueId);
+        if (rawDialogueLine == null)
+            return;
+
+        if (identifier != this._identifier)
+            return;
+
+        var dialogueLine = new DialogueManagerBalloon.DialogueManagerLine
+        {
+            Id = rawDialogueLine.Id,
+            Listeners = initiator.Name == rawDialogueLine.Character
+                ? targets
+                : [initiator, .. targets.Where(t => t.Name != rawDialogueLine.Character)],
+            Raw = rawDialogueLine,
+            Speaker = initiator.Name == rawDialogueLine.Character
+                ? initiator
+                : targets.Single(t => t.Name == rawDialogueLine.Character),
+            Text = rawDialogueLine.Text,
+        };
+
+        var dialogue = new Dialogue
+        {
+            Line = dialogueLine,
+            Initiator = initiator,
+            Resource = resource,
+            Targets = targets,
+        };
+
+        this._pendingDialogues.Enqueue(dialogue);
+    }
+
+    private void SyncTalkersAndListeners(IDialogueLine? prev, IDialogueLine? next)
+    {
+        if (prev != null && this._dialogues.All(d => d.Line.Speaker != prev.Speaker))
+        {
+            prev.Speaker.DialogueLineFinished -= this.OnDialogueLineFinished;
+            prev.Speaker.DialogueLineStarted -= this.OnDialogueLineStarted;
+        }
+
+        if (next != null && prev?.Speaker != next.Speaker && !this._dialogues.Any(d => d.Line != next && d.Line.Speaker == next.Speaker))
+        {
+            next.Speaker.DialogueLineStarted += this.OnDialogueLineStarted;
+            next.Speaker.DialogueLineFinished += this.OnDialogueLineFinished;
+        }
+
+        this._speakers.Clear();
+        this._listeners.Clear();
+
+        foreach (var dialogue in this._dialogues)
+        {
+            var speaker = dialogue.Line.Speaker;
+            if (!this._speakers.ContainsKey(speaker))
+                this._speakers[speaker] = dialogue;
+        }
+
+        foreach (var dialogue in this._dialogues)
+        {
+            foreach (var listener in dialogue.Line.Listeners)
             {
-                Id = dialogueId,
-                Initiator = initiator,
-                Resource = resource,
-                Targets = targets
+                if (!this._speakers.ContainsKey(listener) && !this._listeners.ContainsKey(listener))
+                    this._listeners[listener] = dialogue;
             }
-            : new NonInteractiveDialogue()
-            {
-                Id = dialogueId,
-                Initiator = initiator,
-                Resource = resource,
-                Targets = targets
-            };
-
-    private void OnChildTracked(Node node)
-    {
-        if (node is not Dialogue dialogue)
-            throw new InvalidOperationException($"The node '{node.Name}' should be of type '{typeof(Dialogue).Name}'");
-
-        if (this._dialogues.Add(dialogue))
-        {
-            this._dialogueLineChangedDelegates.Add(dialogue, (line) => this.OnDialogueLineChanged(dialogue, line));
-            dialogue.LineChanged += this._dialogueLineChangedDelegates[dialogue];
-            this._dialogueLineChangedDelegates[dialogue](dialogue.CurrentLine);
-
-            this._dialogueTagPassedDelegates.Add(dialogue, (tag) => this.OnDialogueTagPassed(dialogue, tag));
-            dialogue.TagPassed += this._dialogueTagPassedDelegates[dialogue];
-            foreach (var tag in dialogue.PassedTags)
-                this._dialogueTagPassedDelegates[dialogue](tag);
-
-            this.DialogueStarted?.Invoke(dialogue);
         }
     }
 
-    private void OnMainTracked(Main main) =>
-        this._mains.Add(main);
-
-    private void OnDialogueLineChanged(Dialogue dialogue, Dialogue.Line? line)
+    private sealed class Dialogue : IDialogue
     {
-        if (!this._dialogues.Contains(dialogue))
-            return;
-
-        if (line == null)
-        {
-            Callable.From(() => base.RemoveChild(dialogue)).CallDeferred();
-            return;
-        }
-
-        line.Value.Speaker.Talk(dialogue);
-
-        foreach (var listener in line.Value.Listeners)
-            listener.Listen(dialogue);
-    }
-
-    private void OnDialogueTagPassed(Dialogue dialogue, string tag)
-    {
-        if (!this._passedTags.TryGetValue(dialogue.Id, out var tags))
-            tags = [];
-
-        tags.Add(tag);
-        this._passedTags[dialogue.Id] = tags;
-    }
-
-    private void OnMainUntracked(Main main) =>
-        this._mains.Remove(main);
-
-    private void OnChildUntracked(Node node)
-    {
-        if (node is not Dialogue dialogue)
-            throw new InvalidOperationException($"The node '{node.Name}' should be of type '{typeof(Dialogue).Name}'");
-
-        if (this._dialogues.Remove(dialogue))
-        {
-            foreach (var tag in dialogue.PassedTags)
-                this._dialogueTagPassedDelegates[dialogue](tag);
-            dialogue.TagPassed -= this._dialogueTagPassedDelegates[dialogue];
-            this._dialogueTagPassedDelegates.Remove(dialogue);
-
-            this._dialogueLineChangedDelegates[dialogue](dialogue.CurrentLine);
-            dialogue.LineChanged -= this._dialogueLineChangedDelegates[dialogue];
-            this._dialogueLineChangedDelegates.Remove(dialogue);
-
-            this._completedDialogues.Add(dialogue.Id);
-            this.DialogueEnded?.Invoke(dialogue);
-        }
+        public required Resource Resource { get; init; }
+        public required IDialogable Initiator { get; init; }
+        public required IReadOnlyCollection<IDialogable> Targets { get; init; }
+        public required IDialogueLine Line { get; set { field = value; this.Count++; } }
+        public int Count { get; private set; }
     }
 }
