@@ -4,13 +4,13 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// AnimationPlayer that smoothly blends a sibling Model's position and rotation per animation.
+/// AnimationPlayer that blends a sibling model's transform between animations.
 /// </summary>
 [GlobalClass]
 public partial class AutoTransformAnimationPlayer : AnimationPlayer
 {
     /// <summary>
-    /// Raised whenever <see cref="Duration"/> is changed, carrying the new blend duration in seconds.
+    /// Raised whenever <see cref="Duration"/> changes, carrying the new value in seconds.
     /// </summary>
     public event Action<float>? DurationChanged;
 
@@ -38,7 +38,7 @@ public partial class AutoTransformAnimationPlayer : AnimationPlayer
     private float _elapsed;
 
     /// <summary>
-    /// Initialises the player and subscribes to the sibling <see cref="ModelSwitcher"/>.
+    /// Creates a player bound to the sibling <see cref="ModelSwitcher"/>.
     /// </summary>
     public AutoTransformAnimationPlayer()
     {

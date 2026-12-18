@@ -15,7 +15,7 @@ public partial class AutoTransformCollisionShape3D : CollisionShape3D
     private Height? _height;
 
     /// <summary>
-    /// Registers the sibling Height tracker to auto-scale this shape.
+    /// Creates a shape bound to the sibling <see cref="Height"/> component.
     /// </summary>
     public AutoTransformCollisionShape3D()
     {
