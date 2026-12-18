@@ -66,6 +66,7 @@ Inside every component and system class, members must appear in this order:
 6. Constructor(s).
 7. Public methods — **excluding** Godot overrides whose name starts with `_`.
 8. Protected/private methods **and** Godot overrides (the `_`-prefixed public methods). Within this group, follow the lifecycle order below.
+9. Private inner classes and enums.
 
 ### Godot-override and callback ordering (group 8)
 
