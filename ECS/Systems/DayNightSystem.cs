@@ -254,8 +254,8 @@ public partial class DayNightSystem : Node
 
     private void OnTimeSystemUntracked(TimeSystem timeSystem)
     {
-        this.OnTimeChanged(timeSystem.Time);
-        timeSystem.TimeChanged -= this.OnTimeChanged;
+        this.OnTimeChanged(this._timeSystem?.Time ?? 0);
+        this._timeSystem?.TimeChanged -= this.OnTimeChanged;
         this._timeSystem = null;
     }
 

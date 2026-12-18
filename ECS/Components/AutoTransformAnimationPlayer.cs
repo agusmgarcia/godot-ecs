@@ -95,8 +95,7 @@ public partial class AutoTransformAnimationPlayer : AnimationPlayer
     private void OnModelChanged(Node3D? model)
     {
         this._model = model;
-        if (this._model != null)
-            base.RootNode = base.GetPathTo(this._model);
+        base.RootNode = base.GetPathTo(this._model);
     }
 
     /// <inheritdoc/>
@@ -130,8 +129,8 @@ public partial class AutoTransformAnimationPlayer : AnimationPlayer
 
     private void OnModelSwitcherUntracked(ModelSwitcher modelSwitcher)
     {
-        this.OnModelChanged(modelSwitcher.Model);
-        modelSwitcher.ModelChanged -= this.OnModelChanged;
+        this.OnModelChanged(this._modelSwitcher?.Model);
+        this._modelSwitcher?.ModelChanged -= this.OnModelChanged;
         this._modelSwitcher = null;
     }
 

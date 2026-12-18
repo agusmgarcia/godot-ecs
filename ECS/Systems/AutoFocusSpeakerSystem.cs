@@ -127,10 +127,10 @@ public partial class AutoFocusSpeakerSystem : Node
 
     private void OnDialogueSystemUntracked(DialogueSystem dialogueSystem)
     {
-        foreach (var dialogue in dialogueSystem.Dialogues)
+        foreach (var dialogue in this._dialogueSystem?.Dialogues ?? [])
             this.OnDialogueEnded(dialogue);
-        dialogueSystem.DialogueEnded -= this.OnDialogueEnded;
-        dialogueSystem.DialogueStarted -= this.OnDialogueStarted;
+        this._dialogueSystem?.DialogueEnded -= this.OnDialogueEnded;
+        this._dialogueSystem?.DialogueStarted -= this.OnDialogueStarted;
         this._dialogueSystem = null;
     }
 

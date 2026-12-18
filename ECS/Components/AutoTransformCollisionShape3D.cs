@@ -67,8 +67,8 @@ public partial class AutoTransformCollisionShape3D : CollisionShape3D
 
     private void OnHeightUntracked(Height height)
     {
-        this.OnHeightChanged(height.Value);
-        height.ValueChanged -= this.OnHeightChanged;
+        this.OnHeightChanged(this._height?.Value ?? 0);
+        this._height?.ValueChanged -= this.OnHeightChanged;
         this._height = null;
     }
 }
