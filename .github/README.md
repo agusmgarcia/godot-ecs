@@ -22,21 +22,13 @@ A `CollisionShape3D` that automatically scales its capsule or cylinder shape pro
 
 A 3D marker that attracts the active camera to its position and rotation for a configurable duration before releasing it back to its origin.
 
-### Dialogue
+### DialogueManagerBalloon
 
-Abstract base component that manages an active dialogue session between an initiator and a set of targets.
-
-### DialogueManagerDialogue
-
-Abstract subclass of `Dialogue` for conversations driven by the **DialogueManager** addon.
+A `CanvasLayer` component that drives the DialogueManager dialogue balloon UI, handling typing animation, player input, and response selection.
 
 ### Height
 
 Stores the entity's height in metres as an inspector-editable value.
-
-### InteractiveDialogue
-
-A `DialogueManagerDialogue` that shows the DialogueManager balloon UI and requires player input to advance lines.
 
 ### Main
 
@@ -45,10 +37,6 @@ Marker component that identifies the player-controlled entity.
 ### ModelSwitcher
 
 Manages swappable 3D model children, keeping exactly one visible at a time and auto-adjusting its position and scale based on the entity's height.
-
-### NonInteractiveDialogue
-
-A `DialogueManagerDialogue` that auto-advances dialogue lines on a timed delay without any player input.
 
 ### State / State\<TStateParams\>
 
@@ -71,6 +59,10 @@ Stores the entity's weight in kilograms as an inspector-editable value.
 ### IDialogable
 
 Contract for nodes that can participate in a dialogue session as a speaker, listener, or idle participant.
+
+### IDialogueLine
+
+Contract that represents a single line of dialogue, exposing its ID, text, speaker, and listeners.
 
 ## Scripts
 

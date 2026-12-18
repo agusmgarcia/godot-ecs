@@ -1,4 +1,3 @@
-using ECS.Components;
 using Godot;
 
 namespace ECS.Interfaces;
@@ -20,17 +19,17 @@ public interface IDialogable
     string SceneFilePath { get; }
 
     /// <summary>
-    /// Optional portrait texture shown in the dialogue balloon UI.
+    /// Optional portrait texture shown in the dialogue balloon.
     /// </summary>
     Texture2D? Portrait { get; }
 
     /// <summary>
-    /// Transitions this node into its talking animation for the dialogue.
+    /// Transitions this node into its talking state.
     /// </summary>
-    void Talk(Dialogue dialogue);
+    void Talk(IDialogueLine dialogueLine);
 
     /// <summary>
-    /// Transitions this node into its listening animation for the dialogue.
+    /// Transitions this node into its listening state.
     /// </summary>
-    void Listen(Dialogue dialogue);
+    void Listen(IDialogueLine dialogueLine);
 }
