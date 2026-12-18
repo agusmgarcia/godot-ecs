@@ -44,7 +44,7 @@ public partial class NonInteractiveDialogue : DialogueManagerDialogue
             return;
 
         this._canPassTags = true;
-        var line = await DialogueManagerWrapper.GetNextDialogueLine(base.Resource, this._nextId);
+        var line = await DialogueManager.GetNextDialogueLine(base.Resource, this._nextId);
         this._canPassTags = false;
 
         if (!base.IsInsideTree())
@@ -56,12 +56,12 @@ public partial class NonInteractiveDialogue : DialogueManagerDialogue
             return;
         }
 
-        base.CurrentLine = new(line.Value, base.Initiator, base.Targets);
+        base.CurrentLine = new(line, base.Initiator, base.Targets);
 
-        this._delay = (line.Value.Text.Length * 0.05f) + GD.RandRange(0.2, 0.8);
-        this._nextId = (line.Value.Responses.Count > 0)
-            ? line.Value.Responses.First(x => x.IsAllowed).NextId
-            : line.Value.NextId;
+        this._delay = (line.Text.Length * 0.05f) + GD.RandRange(0.2, 0.8);
+        this._nextId = (line.Responses.Count > 0)
+            ? line.Responses.First(x => x.IsAllowed).NextId
+            : line.NextId;
     }
 
     /// <inheritdoc/>

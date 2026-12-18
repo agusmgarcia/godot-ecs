@@ -119,7 +119,7 @@ public abstract partial class Dialogue : Node
         /// <summary>
         /// Builds a Line by resolving the speaker from the participants.
         /// </summary>
-        internal Line(DialogueManagerWrapper.DialogueLineWrapper line, IDialogable initiator, IReadOnlyCollection<IDialogable> targets)
+        internal Line(DialogueLine line, IDialogable initiator, IReadOnlyCollection<IDialogable> targets)
         {
             this.Speaker = line.Character == initiator.Name
                 ? initiator

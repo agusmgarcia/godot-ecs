@@ -26,7 +26,7 @@ public abstract partial class DialogueManagerDialogue : Dialogue
         foreach (var target in this.Targets)
             DialogueManagerDialogue.RegisterStateContext(target);
 
-        DialogueManagerWrapper.PassedCue += this.OnPassedCue;
+        DialogueManager.PassedCue += this.OnPassedCue;
     }
 
     private static void RegisterStateContext(IDialogable dialogable)
@@ -38,7 +38,7 @@ public abstract partial class DialogueManagerDialogue : Dialogue
         if (count++ == 0)
         {
             DialogueManagerDialogue._NODE_REGISTER_COUNT.Add(node, count);
-            DialogueManagerWrapper.Instance.Call("register_state_context", node.Name, node);
+            DialogueManager.Instance.Call("register_state_context", node.Name, node);
         }
     }
 
@@ -61,7 +61,7 @@ public abstract partial class DialogueManagerDialogue : Dialogue
         var count = DialogueManagerDialogue._NODE_REGISTER_COUNT.GetValueOrDefault(node);
         if (--count == 0)
         {
-            DialogueManagerWrapper.Instance.Call("unregister_state_context", node.Name);
+            DialogueManager.Instance.Call("unregister_state_context", node.Name);
             DialogueManagerDialogue._NODE_REGISTER_COUNT.Remove(node);
         }
     }
@@ -69,7 +69,7 @@ public abstract partial class DialogueManagerDialogue : Dialogue
     /// <inheritdoc/>
     public override void _ExitTree()
     {
-        DialogueManagerWrapper.PassedCue -= this.OnPassedCue;
+        DialogueManager.PassedCue -= this.OnPassedCue;
 
         foreach (var target in this.Targets)
             DialogueManagerDialogue.UnregisterStateContext(target);
