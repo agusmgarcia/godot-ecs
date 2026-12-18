@@ -15,14 +15,14 @@ public partial class InteractiveDialogue : DialogueManagerDialogue
     {
         base._EnterTree();
 
-        DialogueManagerWrapper.GotDialogue += this.OnGotDialogue;
-        DialogueManagerWrapper.DialogueEnded += this.OnDialogueEnded;
+        DialogueManager.GotDialogue += this.OnGotDialogue;
+        DialogueManager.DialogueEnded += this.OnDialogueEnded;
 
         this._balloon = null;
-        this._balloon = DialogueManagerWrapper.ShowDialogueBalloon(base.Resource, "", new Godot.Collections.Array<Variant>() { base.Resource });
+        this._balloon = DialogueManager.ShowDialogueBalloon(base.Resource, "", new Godot.Collections.Array<Variant>() { base.Resource });
     }
 
-    private void OnGotDialogue(DialogueManagerWrapper.DialogueLineWrapper line)
+    private void OnGotDialogue(DialogueLine line)
     {
         if (!line.ExtraGameStates.Contains(base.Resource))
             return;
@@ -44,8 +44,8 @@ public partial class InteractiveDialogue : DialogueManagerDialogue
         this._balloon?.QueueFree();
         this._balloon = null;
 
-        DialogueManagerWrapper.DialogueEnded -= this.OnDialogueEnded;
-        DialogueManagerWrapper.GotDialogue -= this.OnGotDialogue;
+        DialogueManager.DialogueEnded -= this.OnDialogueEnded;
+        DialogueManager.GotDialogue -= this.OnGotDialogue;
 
         base._ExitTree();
     }
