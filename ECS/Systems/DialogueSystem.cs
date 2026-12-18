@@ -28,7 +28,7 @@ public partial class DialogueSystem : Node
         this._dialogues;
 
     private readonly HashSet<DialogueManagerDialogue> _dialogues = [];
-    private readonly Dictionary<IDialogable, IDialogueLine> _talkers = [];
+    private readonly Dictionary<IDialogable, IDialogueLine> _speakers = [];
     private readonly Dictionary<IDialogable, IDialogueLine> _listeners = [];
 
     /// <summary>
@@ -43,6 +43,8 @@ public partial class DialogueSystem : Node
             Resource = resource,
             Targets = targets,
         };
+
+        this._dialogues.Add(dialogue);
     }
 
     /// <summary>
@@ -56,11 +58,11 @@ public partial class DialogueSystem : Node
         return new DialogueManagerBalloon.DialogueManagerLine
         {
             Id = line.Id,
-            Listeners = line.Character == initiator.Name
+            Listeners = initiator.Name == line.Character
                 ? targets
                 : [initiator, .. targets.Where(t => t.Name != line.Character)],
             Raw = line,
-            Speaker = line.Character == initiator.Name
+            Speaker = initiator.Name == line.Character
                 ? initiator
                 : targets.Single(t => t.Name == line.Character),
             Text = line.Text,
@@ -74,21 +76,21 @@ public partial class DialogueSystem : Node
 
         var dialogue = this._dialogues.Single(x => x.Line == dialogueLine);
 
-        if (string.IsNullOrEmpty(nextDialogueLine))
+        if (!string.IsNullOrEmpty(nextDialogueLine))
             dialogue.Line = await this.ResolveDialogueLineAsync(dialogue.Resource, nextDialogueLine, dialogue.Initiator, dialogue.Targets);
         else
             this._dialogues.Remove(dialogue);
 
-        this._talkers.Clear();
+        this._speakers.Clear();
         this._listeners.Clear();
 
         foreach (var d in this._dialogues)
-            this._talkers.TryAdd(d.Line.Speaker, d.Line);
+            this._speakers.TryAdd(d.Line.Speaker, d.Line);
 
         foreach (var d in this._dialogues)
-            foreach (var l in d.Line.Listeners)
-                if (!this._talkers.ContainsKey(l))
-                    this._listeners.TryAdd(l, d.Line);
+            foreach (var listener in d.Line.Listeners)
+                if (!this._speakers.ContainsKey(listener))
+                    this._listeners.TryAdd(listener, d.Line);
     }
 
     /// <inheritdoc/>
@@ -96,7 +98,7 @@ public partial class DialogueSystem : Node
     {
         base._PhysicsProcess(delta);
 
-        foreach (var (talker, line) in this._talkers)
+        foreach (var (talker, line) in this._speakers)
             talker.Talk(line);
 
         foreach (var (listener, line) in this._listeners)

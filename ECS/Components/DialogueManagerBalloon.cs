@@ -12,12 +12,12 @@ public partial class DialogueManagerBalloon : CanvasLayer
     /// <summary>
     /// Raised when a dialogue line begins, carrying the line's ID.
     /// </summary>
-    public event Action<string>? DialogueStarted;
+    public event Action<string>? DialogueLineStarted;
 
     /// <summary>
     /// Raised when a dialogue line ends, carrying the next line ID to continue.
     /// </summary>
-    public event Action<string>? DialogueEnded;
+    public event Action<string>? DialogueLineEnded;
 
     /// <summary>
     /// Input action name used to advance to the next dialogue line.
@@ -179,13 +179,13 @@ public partial class DialogueManagerBalloon : CanvasLayer
         {
             base.GetViewport().SetInputAsHandled();
             this._phase = EPhase.Done;
-            this.DialogueEnded?.Invoke(this._dialogueLine?.Raw.NextId ?? "");
+            this.DialogueLineEnded?.Invoke(this._dialogueLine?.Raw.NextId ?? "");
         }
         else if (@event.IsActionPressed(this.NextAction) && base.GetViewport().GuiGetFocusOwner() == this._balloon)
         {
             base.GetViewport().SetInputAsHandled();
             this._phase = EPhase.Done;
-            this.DialogueEnded?.Invoke(this._dialogueLine?.Raw.NextId ?? "");
+            this.DialogueLineEnded?.Invoke(this._dialogueLine?.Raw.NextId ?? "");
         }
     }
 
@@ -198,7 +198,7 @@ public partial class DialogueManagerBalloon : CanvasLayer
             return;
 
         this._phase = EPhase.Done;
-        this.DialogueEnded?.Invoke(dialogueResponse.NextId);
+        this.DialogueLineEnded?.Invoke(dialogueResponse.NextId);
     }
 
     /// <inheritdoc/>
@@ -325,7 +325,7 @@ public partial class DialogueManagerBalloon : CanvasLayer
         this._dialogueLabel?.Instance.Show();
 
         base.Show();
-        this.DialogueStarted?.Invoke(this._dialogueLine.Value.Id);
+        this.DialogueLineStarted?.Invoke(this._dialogueLine.Value.Id);
 
         if (!string.IsNullOrEmpty(this._dialogueLine.Value.Text) && this._dialogueLabel != null)
         {
