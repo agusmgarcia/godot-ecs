@@ -3,13 +3,13 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// A 3D marker that attracts the active camera to its position and rotation for a configurable duration before releasing it.
+/// A 3D marker that draws the active camera to its transform for a set duration.
 /// </summary>
 [GlobalClass]
 public partial class CameraLure : Node3D
 {
     /// <summary>
-    /// Raised whenever <see cref="Duration"/> is changed, carrying the new lure duration in seconds.
+    /// Raised whenever <see cref="Duration"/> changes, carrying the new value in seconds.
     /// </summary>
     public event Action<float>? DurationChanged;
 

@@ -3,7 +3,7 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// Component that stores the entity's weight in kilograms as an inspector-editable value.
+/// Component that exposes the entity's weight in kilograms.
 /// </summary>
 [GlobalClass]
 public partial class Weight : Node

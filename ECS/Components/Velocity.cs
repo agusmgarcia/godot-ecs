@@ -9,7 +9,7 @@ namespace ECS.Components;
 public partial class Velocity : Node
 {
     /// <summary>
-    /// Maximum downward speed the entity can reach while falling due to gravity (m/s). Set to 0 to disable gravity.
+    /// Maximum downward speed due to gravity in m/s; zero disables gravity.
     /// </summary>
     [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:m/s")]
     public float GravityMaxSpeed { get; private set; }
@@ -48,7 +48,7 @@ public partial class Velocity : Node
     }
 
     /// <summary>
-    /// Applies a deceleration impulse this physics frame, reducing speed toward zero and rotating the owner toward <paramref name="rotationDirection"/>.
+    /// Applies a deceleration impulse, reducing speed toward zero this physics frame.
     /// </summary>
     public void Decelerate(
         float deceleration,
@@ -90,6 +90,25 @@ public partial class Velocity : Node
 
         this.HandleTranslation((float)delta);
         this.HandleRotation((float)delta);
+    }
+
+    /// <inheritdoc/>
+    public override void _ExitTree()
+    {
+        this._direction = Vector3.Zero;
+        this._speed = 0f;
+        this._maxSpeed = 0f;
+        this._acceleration = 0f;
+        this._rotationDirection = Vector3.Zero;
+        this._angularSpeed = 0f;
+        this._maxAngularSpeed = 0f;
+        this._angularAcceleration = 0f;
+        this._gravitySpeed = 0f;
+        this._gravityAcceleration = 0f;
+        this._gravityDirection = Vector3.Zero;
+        this._owner = null;
+
+        base._ExitTree();
     }
 
     private void HandleTranslation(float delta)
@@ -174,24 +193,5 @@ public partial class Velocity : Node
             return;
 
         this._owner.GlobalRotate(axis.Normalized(), Mathf.Min(this._angularSpeed * delta, angle));
-    }
-
-    /// <inheritdoc/>
-    public override void _ExitTree()
-    {
-        this._direction = Vector3.Zero;
-        this._speed = 0f;
-        this._maxSpeed = 0f;
-        this._acceleration = 0f;
-        this._rotationDirection = Vector3.Zero;
-        this._angularSpeed = 0f;
-        this._maxAngularSpeed = 0f;
-        this._angularAcceleration = 0f;
-        this._gravitySpeed = 0f;
-        this._gravityAcceleration = 0f;
-        this._gravityDirection = Vector3.Zero;
-        this._owner = null;
-
-        base._ExitTree();
     }
 }

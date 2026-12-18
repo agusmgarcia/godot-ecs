@@ -5,7 +5,7 @@ using ECS.Components;
 namespace ECS.Systems;
 
 /// <summary>
-/// System that pairs each active <see cref="Camera3D"/> with an available <see cref="CameraLure"/> and smoothly drives the camera to it and back.
+/// System that pairs each active camera with an available lure and drives it.
 /// </summary>
 [GlobalClass]
 public partial class CamerasFollowerSystem : Node
@@ -15,7 +15,7 @@ public partial class CamerasFollowerSystem : Node
     private readonly HashSet<CameraFollower> _cameraFollowers = [];
 
     /// <summary>
-    /// Initialises the system and subscribes to sibling <see cref="Camera3D"/> and <see cref="CameraLure"/> nodes as well as direct child tracking.
+    /// Creates a system bound to sibling cameras, lures, and direct child followers.
     /// </summary>
     public CamerasFollowerSystem()
     {

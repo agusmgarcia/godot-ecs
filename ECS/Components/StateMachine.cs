@@ -4,7 +4,7 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// Component that acts as a pooled finite state machine; manages a single active <see cref="ECS.Components.State"/> child component and transitions between states each physics frame.
+/// Component that manages a single active state child and transitions between states.
 /// </summary>
 [GlobalClass]
 public partial class StateMachine : Node
@@ -32,7 +32,7 @@ public partial class StateMachine : Node
     private bool _isTransitioning;
 
     /// <summary>
-    /// Initialises the machine and starts tracking direct child nodes.
+    /// Creates a state machine bound to its direct child nodes.
     /// </summary>
     public StateMachine()
     {
@@ -44,7 +44,7 @@ public partial class StateMachine : Node
     }
 
     /// <summary>
-    /// Transitions to <typeparamref name="TNewState"/>, pooling the current state and initialising the new one with <paramref name="stateParams"/>.
+    /// Transitions to <typeparamref name="TNewState"/> with the given params.
     /// </summary>
     public void SetState<TNewState, TStateParams>(in TStateParams stateParams)
         where TNewState : State<TStateParams>, new()

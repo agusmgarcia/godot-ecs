@@ -5,13 +5,13 @@ using ECS.Components;
 namespace ECS.Systems;
 
 /// <summary>
-/// Smoothly moves the active camera toward the speakers of any <see cref="DialogueSystem"/> dialogue, then returns it to its original transform when the dialogue ends.
+/// System that moves the active camera toward dialogue speakers and back.
 /// </summary>
 [GlobalClass]
 public partial class AutoFocusSpeakerSystem : Node
 {
     /// <summary>
-    /// Time in seconds the camera takes to travel to the dialogue focal point and to return to its original position.
+    /// Travel time in seconds to reach the focal point and to return from it.
     /// </summary>
     [Export(PropertyHint.Range, "0,100,or_greater,hide_control,suffix:s")]
     public float Duration { get; private set; }
@@ -23,7 +23,7 @@ public partial class AutoFocusSpeakerSystem : Node
     private DialogueSystem? _dialogueSystem;
 
     /// <summary>
-    /// Initialises the system and starts tracking sibling <see cref="Main"/> and <see cref="DialogueSystem"/> nodes.
+    /// Creates a system bound to sibling entity mains and the dialogue system.
     /// </summary>
     public AutoFocusSpeakerSystem()
     {
