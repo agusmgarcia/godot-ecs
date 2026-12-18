@@ -4,7 +4,7 @@ using Godot;
 namespace ECS.Systems;
 
 /// <summary>
-/// Tool node that interpolates a sibling DirectionalLight3D and WorldEnvironment sky through four configurable time-of-day phases driven by a sibling TimeSystem.
+/// Tool node that interpolates lighting and sky through four time-of-day phases.
 /// </summary>
 [Tool]
 [GlobalClass]
@@ -127,7 +127,7 @@ public partial class DayNightSystem : Node
     private WorldEnvironment? _worldEnvironment;
 
     /// <summary>
-    /// Registers sibling trackers for TimeSystem, DirectionalLight3D, and WorldEnvironment.
+    /// Creates a system bound to its sibling time, light, and environment nodes.
     /// </summary>
     public DayNightSystem()
     {

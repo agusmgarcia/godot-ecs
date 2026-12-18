@@ -46,7 +46,7 @@ public abstract partial class DialogueSystem : Node
     private readonly Dictionary<Dialogue, Action<string>> _dialogueTagPassedDelegates = [];
 
     /// <summary>
-    /// Initialises the system and starts tracking direct child nodes.
+    /// Creates a system bound to its direct child dialogues and sibling mains.
     /// </summary>
     public DialogueSystem()
     {

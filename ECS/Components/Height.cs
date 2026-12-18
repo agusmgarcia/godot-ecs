@@ -3,7 +3,7 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// Component that stores the entity's height in metres as an inspector-editable value.
+/// Component that exposes the entity's height in metres.
 /// </summary>
 [GlobalClass]
 public partial class Height : Node

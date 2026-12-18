@@ -4,13 +4,13 @@ using Godot;
 namespace ECS.Components;
 
 /// <summary>
-/// Abstract Node3D that manages swappable 3D model children, keeping exactly one visible; auto-adjusts position and scale via a sibling <see cref="ECS.Components.Height"/> component.
+/// Node3D that manages swappable 3D model children, keeping exactly one visible.
 /// </summary>
 [GlobalClass]
 public partial class ModelSwitcher : Node3D
 {
     /// <summary>
-    /// Fired whenever the active model changes, passing the newly visible <see cref="Node3D"/> or <c>null</c> when no model is selected.
+    /// Fired whenever the active model changes, carrying the new model or null.
     /// </summary>
     public event Action<Node3D?>? ModelChanged;
 
@@ -21,7 +21,7 @@ public partial class ModelSwitcher : Node3D
         this._models.GetValueOrDefault(this.ModelType);
 
     /// <summary>
-    /// Key identifying the active child model; setting it switches visibility and fires <see cref="ModelChanged"/>. Defaults to <see cref="string.Empty"/> (no model selected).
+    /// Key identifying the active child model; defaults to empty (no model selected).
     /// </summary>
     [Export]
     public string ModelType
@@ -35,13 +35,13 @@ public partial class ModelSwitcher : Node3D
     } = string.Empty;
 
     /// <summary>
-    /// When <c>true</c>, the node's vertical position is not adjusted relative to the sibling <see cref="ECS.Components.Height"/>.
+    /// When true, vertical position is not adjusted relative to the sibling height.
     /// </summary>
     [Export]
     public bool PositionDisabled { get; private set; }
 
     /// <summary>
-    /// When <c>true</c>, the node's scale is not adjusted to match the sibling <see cref="ECS.Components.Height"/>.
+    /// When true, scale is not adjusted to match the sibling height.
     /// </summary>
     [Export]
     public bool ScaleDisabled { get; private set; }
@@ -54,7 +54,7 @@ public partial class ModelSwitcher : Node3D
     private Height? _height;
 
     /// <summary>
-    /// Registers trackers for the sibling <see cref="ECS.Components.Height"/> and for direct <see cref="Node3D"/> children that represent swappable models.
+    /// Creates a switcher bound to its sibling height and direct model children.
     /// </summary>
     public ModelSwitcher()
     {
@@ -68,6 +68,12 @@ public partial class ModelSwitcher : Node3D
             this.OnModelUntracked,
             direct: true);
     }
+
+    /// <summary>
+    /// Returns the string key identifying the given model node.
+    /// </summary>
+    protected virtual string GetModelType(Node3D model) =>
+        model.Name.ToString().Replace("Model", "");
 
     /// <inheritdoc/>
     public override void _EnterTree()
@@ -85,15 +91,6 @@ public partial class ModelSwitcher : Node3D
         this.OnHeightChanged(this._height.Value);
     }
 
-    private void OnHeightChanged(float height)
-    {
-        if (!this.PositionDisabled)
-            base.Position = new Vector3(0f, -height / 2f, 0f);
-
-        if (!this.ScaleDisabled)
-            base.Scale = Vector3.One * (height / this._height?.DefaultValue ?? height);
-    }
-
     private void OnModelTracked(Node3D model)
     {
         var modelType = this.GetModelType(model);
@@ -103,11 +100,14 @@ public partial class ModelSwitcher : Node3D
             this.ModelType = modelType;
     }
 
-    /// <summary>
-    /// Returns the string key for the given model node; defaults to the node name with the "Model" suffix stripped.
-    /// </summary>
-    protected virtual string GetModelType(Node3D model) =>
-        model.Name.ToString().Replace("Model", "");
+    private void OnHeightChanged(float height)
+    {
+        if (!this.PositionDisabled)
+            base.Position = new Vector3(0f, -height / 2f, 0f);
+
+        if (!this.ScaleDisabled)
+            base.Scale = Vector3.One * (height / this._height?.DefaultValue ?? height);
+    }
 
     private void OnModelChanged(Node3D? model)
     {
