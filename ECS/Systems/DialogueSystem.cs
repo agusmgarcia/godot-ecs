@@ -12,29 +12,29 @@ namespace ECS.Systems;
 public partial class DialogueSystem : Node
 {
     /// <summary>
-    /// Fired when a new Dialogue node is added and tracking begins.
+    /// Fired when a new Dialogue is added and tracking begins.
     /// </summary>
     public event Action<IDialogue>? DialogueStarted;
 
     /// <summary>
-    /// Fired when a Dialogue node is removed and tracking ends.
+    /// Fired when a Dialogue is removed and tracking ends.
     /// </summary>
     public event Action<IDialogue>? DialogueEnded;
 
     /// <summary>
-    /// All currently active Dialogue nodes managed by this system.
+    /// All currently active Dialogues managed by this system.
     /// </summary>
     public IReadOnlyCollection<IDialogue> Dialogues =>
         this._dialogues;
 
-    private readonly HashSet<DialogueManagerDialogue> _dialogues = [];
+    private readonly HashSet<IDialogue> _dialogues = [];
     private readonly Dictionary<IDialogable, IDialogueLine> _speakers = [];
     private readonly Dictionary<IDialogable, IDialogueLine> _listeners = [];
 
     /// <summary>
     /// Attempts to start a conversation between initiator and targets.
     /// </summary>
-    public async Task StartDialogueAsync(Resource resource, string dialogueId, IDialogable initiator, params IReadOnlyCollection<IDialogable> targets)
+    public void StartDialogue(Resource resource, string dialogueId, IDialogable initiator, params IReadOnlyCollection<IDialogable> targets)
     {
         var dialogue = new DialogueManagerDialogue
         {
@@ -98,8 +98,8 @@ public partial class DialogueSystem : Node
     {
         base._PhysicsProcess(delta);
 
-        foreach (var (talker, line) in this._speakers)
-            talker.Talk(line);
+        foreach (var (speaker, line) in this._speakers)
+            speaker.Talk(line);
 
         foreach (var (listener, line) in this._listeners)
             listener.Listen(line);

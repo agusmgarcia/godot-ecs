@@ -12,12 +12,12 @@ public partial class DialogueManagerBalloon : CanvasLayer
     /// <summary>
     /// Raised when a dialogue line begins, carrying the line's ID.
     /// </summary>
-    public event Action<string>? DialogueLineStarted;
+    public event Action<IDialogueLine>? DialogueLineStarted;
 
     /// <summary>
     /// Raised when a dialogue line ends, carrying the next line ID to continue.
     /// </summary>
-    public event Action<string>? DialogueLineEnded;
+    public event Action<IDialogueLine, string>? DialogueLineFinished;
 
     /// <summary>
     /// Input action name used to advance to the next dialogue line.
@@ -175,17 +175,20 @@ public partial class DialogueManagerBalloon : CanvasLayer
         if (this._phase != EPhase.WaitingForInput)
             return;
 
+        if (this._dialogueLine == null)
+            return;
+
         if (@event is InputEventMouseButton && @event.IsPressed() && @event is InputEventMouseButton { ButtonIndex: MouseButton.Left })
         {
             base.GetViewport().SetInputAsHandled();
             this._phase = EPhase.Done;
-            this.DialogueLineEnded?.Invoke(this._dialogueLine?.Raw.NextId ?? "");
+            this.DialogueLineFinished?.Invoke(this._dialogueLine.Value, this._dialogueLine.Value.Raw.NextId);
         }
         else if (@event.IsActionPressed(this.NextAction) && base.GetViewport().GuiGetFocusOwner() == this._balloon)
         {
             base.GetViewport().SetInputAsHandled();
             this._phase = EPhase.Done;
-            this.DialogueLineEnded?.Invoke(this._dialogueLine?.Raw.NextId ?? "");
+            this.DialogueLineFinished?.Invoke(this._dialogueLine.Value, this._dialogueLine.Value.Raw.NextId);
         }
     }
 
@@ -197,8 +200,11 @@ public partial class DialogueManagerBalloon : CanvasLayer
         if (this._phase != EPhase.WaitingForUserResponse)
             return;
 
+        if (this._dialogueLine == null)
+            return;
+
         this._phase = EPhase.Done;
-        this.DialogueLineEnded?.Invoke(dialogueResponse.NextId);
+        this.DialogueLineFinished?.Invoke(this._dialogueLine.Value, dialogueResponse.NextId);
     }
 
     /// <inheritdoc/>
@@ -325,7 +331,7 @@ public partial class DialogueManagerBalloon : CanvasLayer
         this._dialogueLabel?.Instance.Show();
 
         base.Show();
-        this.DialogueLineStarted?.Invoke(this._dialogueLine.Value.Id);
+        this.DialogueLineStarted?.Invoke(this._dialogueLine.Value);
 
         if (!string.IsNullOrEmpty(this._dialogueLine.Value.Text) && this._dialogueLabel != null)
         {

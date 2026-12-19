@@ -10,12 +10,12 @@ public interface IDialogable
     /// <summary>
     /// // TODO: document this.
     /// </summary>
-    event Action<string>? DialogueLineStarted;
+    event Action<IDialogueLine>? DialogueLineStarted;
 
     /// <summary>
     /// // TODO: document this.
     /// </summary>
-    event Action<string>? DialogueLineEnded;
+    event Action<IDialogueLine, string>? DialogueLineFinished;
 
     /// <summary>
     /// <para>The name of the node. This name must be unique among the siblings (other child nodes from the same parent). When set to an existing sibling's name, the node is automatically renamed.</para>
