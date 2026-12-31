@@ -16,9 +16,15 @@ public abstract partial class State : Node
     }
 
     /// <summary>
-    /// Returns <c>false</c> to block non-forced transitions away from this state.
+    /// Returns <c>true</c> to indicate this state can transition to the new one.
     /// </summary>
-    internal protected virtual bool _ReadyToTransition(State state) => true;
+    internal protected virtual bool ReadyToTransition(State state) => true;
+
+    /// <summary>
+    /// Returns <c>true</c> to indicate when the state params should be copied into this state.
+    /// </summary>
+    internal protected virtual bool ShouldCopyStateParams(State state) =>
+        base.GetType() == state.GetType();
 
     /// <summary>
     /// Copies the given params struct into the state without a full transition.

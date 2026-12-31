@@ -71,7 +71,7 @@ Inside group 8, sort members in this order:
 2. `_EnterTree`
 3. Paired **start** callbacks — methods that have a matching end counterpart. This includes `OnXxxTracked` / `OnXxxUntracked`, `OnXxxStarted` / `OnXxxFinished`, `OnXxxTreeEntered` / `OnXxxTreeExiting`, and any analogous pairs.
 4. Methods that haven't a matching end counterpart (e.g. `OnXxxChanged`, `OnXxxPassed`, `OnXxxSelected`).
-5. Other `_`-prefixed overrides that are not `_EnterTree`, `_PhysicsProcess`, or `_ExitTree` — both Godot built-ins (e.g. `_UnhandledInput`) and library-defined hooks (e.g. `_ReadyToTransition`, `_CopyStateParams`).
+5. Other `_`-prefixed overrides that are not `_EnterTree`, `_PhysicsProcess`, or `_ExitTree` — both Godot built-ins (e.g. `_UnhandledInput`) and library-defined hooks (e.g. `_CopyStateParams`).
 6. `_PhysicsProcess`
 7. Paired **end** callbacks — counterparts of group 3 (e.g. `OnXxxUntracked`, `OnXxxFinished`, `OnXxxTreeExiting`).
 8. `_ExitTree`

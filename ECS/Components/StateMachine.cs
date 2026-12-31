@@ -67,13 +67,13 @@ public partial class StateMachine : Node
 
             if (this.State != null)
             {
-                if (!this.State._ReadyToTransition(nextState))
+                if (!this.State.ReadyToTransition(nextState))
                 {
                     ElementsPool.Set(nextState);
                     continue;
                 }
 
-                if (this.State.GetType() == nextState.GetType())
+                if (this.State.ShouldCopyStateParams(nextState))
                 {
                     ElementsPool.Set(nextState);
                     this.State._CopyStateParams(nextStateParams);
