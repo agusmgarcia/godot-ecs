@@ -53,27 +53,20 @@ public partial class TimeSystem : Node
     {
         base._PhysicsProcess(delta);
 
-        if (this._isFastForwarding)
-        {
-            var step = this._fastForwardSpeed * (float)delta;
-            if (Mathf.Abs(this.Time - this._fastForwardTarget) <= step)
-            {
-                this.Time = _fastForwardTarget;
-                this._isFastForwarding = false;
-            }
-            else
-            {
-                this.Time += step;
-                if (Mathf.Abs(this.Time - this._fastForwardTarget) <= step)
-                {
-                    this.Time = this._fastForwardTarget;
-                    this._isFastForwarding = false;
-                }
-            }
-        }
-        else
+        if (!this._isFastForwarding)
         {
             this.Time += (float)delta * this.Scale;
+            return;
         }
+
+        var step = this._fastForwardSpeed * (float)delta;
+        if (Mathf.Abs(this.Time - this._fastForwardTarget) <= step)
+        {
+            this.Time = this._fastForwardTarget;
+            this._isFastForwarding = false;
+            return;
+        }
+
+        this.Time += step;
     }
 }
