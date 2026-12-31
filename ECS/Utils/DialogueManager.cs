@@ -55,7 +55,6 @@ internal sealed class DialogueManager(RefCounted instance) : ClassProxy<RefCount
     private static readonly EventProxy<DialogueLine> _GOT_DIALOGUE;
     private static readonly EventProxy<Resource> _DIALOGUE_ENDED;
     private static readonly PropertyProxy<GodotObject> _INSTANCE;
-    private static readonly MethodProxy<Node> _SHOW_DIALOGUE_BALLOON;
     private static readonly MethodProxy<object?> _GET_NEXT_DIALOGUE_LINE;
 
     /// <summary>
@@ -71,15 +70,8 @@ internal sealed class DialogueManager(RefCounted instance) : ClassProxy<RefCount
         DialogueManager._GOT_DIALOGUE = new(type, nameof(DialogueManager.GotDialogue), (args) => new((RefCounted)args));
         DialogueManager._DIALOGUE_ENDED = new(type, nameof(DialogueManager.DialogueEnded));
         DialogueManager._INSTANCE = new(type, nameof(DialogueManager.Instance));
-        DialogueManager._SHOW_DIALOGUE_BALLOON = new(type, nameof(DialogueManager.ShowDialogueBalloon));
         DialogueManager._GET_NEXT_DIALOGUE_LINE = new(type, nameof(DialogueManager.GetNextDialogueLine));
     }
-
-    /// <summary>
-    /// Show the configured dialogue balloon
-    /// </summary>
-    public static Node ShowDialogueBalloon(Resource resource, string key = "", IReadOnlyCollection<Variant>? extraGameStates = null) =>
-        DialogueManager._SHOW_DIALOGUE_BALLOON.Execute(null, resource, key, extraGameStates);
 
     /// <summary>
     /// Returns the next dialogue line, or null when the conversation is over.
@@ -180,14 +172,7 @@ internal sealed class DialogueResponse : ClassProxy<RefCounted>
     public string NextId =>
         this._nextId.GetValue(base.Instance);
 
-    /// <summary>
-    /// <c>true</c> if the condition of this line was met.
-    /// </summary>
-    public bool IsAllowed =>
-        this._isAllowed.GetValue(base.Instance);
-
     private readonly PropertyProxy<string> _nextId;
-    private readonly PropertyProxy<bool> _isAllowed;
 
     /// <summary>
     /// Creates a typed snapshot bound to the given addon dialogue response instance.
@@ -196,7 +181,6 @@ internal sealed class DialogueResponse : ClassProxy<RefCounted>
         : base(instance)
     {
         this._nextId = new(base.Type, nameof(this.NextId));
-        this._isAllowed = new(base.Type, nameof(this.IsAllowed));
     }
 }
 
